@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rfi-probe"
+version = "0.1.0"
+description = "Перевірка Sentinel-1 RFI-анотацій над Кримом/Україною (безкоштовні дані Copernicus)"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.32,<3", "defusedxml>=0.7.1,<0.8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+rfi-probe = "rfi_probe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
