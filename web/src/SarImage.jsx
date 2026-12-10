@@ -1,73 +1,89 @@
 import { useEffect, useRef } from "react";
 
 // Знімок виводиться через canvas: чорні смуги «немає даних» на краях (поза сценою) стають прозорими,
-// і на їх місці видно штриховку. Інакше косі чорні клини виглядають як перекошена картинка.
-const cache = new Map(); // src -> Promise<HTMLCanvasElement>
+// і на їх місці видно штриховку. Основний знімок і червоний шар завантажуються РАЗОМ і міняються
+// одночасно, тому старий червоний шар не лишається на новому знімку.
+const cache = new Map(); // src -> Promise<HTMLCanvasElement | HTMLImageElement>
 const MIN_RUN = 6;
 
-function load(src) {
-  if (!cache.has(src)) {
-    cache.set(
-      src,
-      new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas");
-          c.width = img.naturalWidth;
-          c.height = img.naturalHeight;
-          const ctx = c.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0);
-          const id = ctx.getImageData(0, 0, c.width, c.height);
-          const d = id.data;
-          const w = c.width;
-          for (let y = 0; y < c.height; y++) {
-            const row = y * w * 4;
-            let lead = 0;
-            while (lead < w && d[row + lead * 4] === 0) lead++;
-            let trail = 0;
-            while (trail < w - lead && d[row + (w - 1 - trail) * 4] === 0) trail++;
-            if (lead >= MIN_RUN) for (let x = 0; x < lead; x++) d[row + x * 4 + 3] = 0;
-            if (trail >= MIN_RUN) for (let x = w - trail; x < w; x++) d[row + x * 4 + 3] = 0;
-          }
-          ctx.putImageData(id, 0, 0);
-          resolve(c);
-        };
-        img.onerror = () => {
-          cache.delete(src);
-          reject(new Error("не вдалося завантажити знімок"));
-        };
-        img.src = src;
-      })
-    );
-  }
-  return cache.get(src);
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("не вдалося завантажити знімок"));
+    img.src = src;
+  });
 }
 
-export function preload(src) {
-  load(src).catch(() => {});
+function load(src, mask) {
+  const key = `${mask ? "m" : "r"}:${src}`;
+  if (!cache.has(key)) {
+    const p = loadImage(src).then((img) => {
+      if (!mask) return img;
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const id = ctx.getImageData(0, 0, c.width, c.height);
+      const d = id.data;
+      const w = c.width;
+      for (let y = 0; y < c.height; y++) {
+        const row = y * w * 4;
+        let lead = 0;
+        while (lead < w && d[row + lead * 4] === 0) lead++;
+        let trail = 0;
+        while (trail < w - lead && d[row + (w - 1 - trail) * 4] === 0) trail++;
+        if (lead >= MIN_RUN) for (let x = 0; x < lead; x++) d[row + x * 4 + 3] = 0;
+        if (trail >= MIN_RUN) for (let x = w - trail; x < w; x++) d[row + x * 4 + 3] = 0;
+      }
+      ctx.putImageData(id, 0, 0);
+      return c;
+    });
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+  }
+  return cache.get(key);
+}
+
+export function preload(src, overSrc) {
+  load(src, true).catch(() => {});
+  if (overSrc) load(overSrc, false).catch(() => {});
+}
+
+function paint(cv, source) {
+  if (!cv) return;
+  if (!source) {
+    cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+    return;
+  }
+  const w = source.naturalWidth || source.width;
+  const h = source.naturalHeight || source.height;
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(source, 0, 0);
 }
 
 export default function SarImage({ src, overSrc, showOver, opacity, label }) {
-  const ref = useRef(null);
+  const baseRef = useRef(null);
+  const overRef = useRef(null);
   useEffect(() => {
     let alive = true;
-    load(src)
-      .then((c) => {
-        const cv = ref.current;
-        if (!alive || !cv) return;
-        cv.width = c.width;
-        cv.height = c.height;
-        const ctx = cv.getContext("2d");
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(c, 0, 0);
+    Promise.all([load(src, true), showOver && overSrc ? load(overSrc, false) : Promise.resolve(null)])
+      .then(([base, over]) => {
+        if (!alive) return;
+        paint(baseRef.current, base); // обидва шари малюються в одному кадрі
+        paint(overRef.current, over);
       })
       .catch(() => {});
     return () => { alive = false; };
-  }, [src]);
+  }, [src, overSrc, showOver]);
   return (
     <div className="frame" aria-label={label}>
-      <canvas ref={ref} className="base" />
-      {showOver && overSrc && <img className="over" style={{ opacity }} src={overSrc} alt="" />}
+      <canvas ref={baseRef} className="base" />
+      <canvas ref={overRef} className="over" style={{ opacity, display: showOver ? "block" : "none" }} />
       <div className="scan" />
       <div className="cross" title={label} />
     </div>

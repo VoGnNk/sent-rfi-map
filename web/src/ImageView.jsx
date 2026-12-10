@@ -2,38 +2,11 @@ import { useEffect, useState } from "react";
 import Compare from "./Compare.jsx";
 import SarImage, { preload } from "./SarImage.jsx";
 import Timeline from "./Timeline.jsx";
+import { Glossary, Term, Tip } from "./terms.jsx";
 import { day, fmt, level, pct, verdict } from "./insights.js";
 
 const BASE = `${import.meta.env.BASE_URL}data/images/`;
-const SPEEDS = [{ label: "повільно", ms: 1500 }, { label: "звичайно", ms: 800 }, { label: "швидко", ms: 350 }];
-
-function Glossary() {
-  const rows = [
-    ["дБ (децибел)", "логарифмічна одиниця відношення яскравості. +3 дБ це удвічі більше потужності, +10 дБ у десять разів."],
-    ["Шумове дно", "найтемніший рівень сигналу на знімку (10-й перцентиль) в кожній смузі уздовж орбіти. Над морем чи в тіні це рівень шуму приймача."],
-    ["Перевищення, дБ", "на скільки шумове дно у смузі вище за спокійний рівень поруч уздовж орбіти. Завада додає потужності, тож дно піднімається, і на знімку з'являються широкі яскраві смуги (червоний шар)."],
-    ["Вікно / сцена", "вікно це квадрат 40×40 км навколо точки; сцена це весь знімок супутника, приблизно 250×170 км."],
-    ["Частка вікна >3 дБ / >6 дБ", "яка частина вікна має перевищення понад 3 чи 6 дБ, тобто помітну чи сильну завад."],
-    ["KL-дивергенція (звіт ESA)", "міра відмінності розподілу шуму в даних від очікуваного. Чим більше число, тим сильніше відхилення. Пороги ESA в документації не знайдені, тож використовуємо лише для порівняння знімків."],
-    ["Відношення потужностей у смузі / поза смугою (ESA)", "порівняння потужності всередині робочої смуги радара і поза нею. Завада ззовні піднімає це відношення. Одиниць і порогів у документації теж немає."],
-    ["VV", "поляризація знімка (передавання й приймання по вертикалі), яку ми використовуємо."],
-    ["S1A / S1C / S1D", "супутники Sentinel-1. Кожен має трохи свій власний шум, тому справедливо порівнювати знімки одного й того ж супутника."],
-    ["FIRMS", "NASA: теплові аномалії з супутника (VIIRS), тобто пожежі, вибухи, факели. Потужність у МВт."],
-    ["ACLED", "база даних бойових подій із датою, координатами і джерелом. Безкоштовний доступ має затримку 12 місяців."],
-  ];
-  return (
-    <details className="card gloss" open>
-      <summary>Що означають терміни</summary>
-      <dl>
-        {rows.map(([t, d]) => (<div key={t}><dt>{t}</dt><dd>{d}</dd></div>))}
-      </dl>
-    </details>
-  );
-}
-
-function Meaning({ children }) {
-  return <div className="meaning">Що це означає: {children}</div>;
-}
+const SPEEDS = [{ label: "повільно", ms: 1600 }, { label: "звичайно", ms: 900 }, { label: "швидко", ms: 450 }];
 
 export default function ImageView({ locations }) {
   const [indexes, setIndexes] = useState({});
@@ -91,12 +64,12 @@ export default function ImageView({ locations }) {
     return () => clearInterval(t);
   }, [playing, speed, n]);
 
-  // Підвантажуємо наступні кадри наперед, щоб відтворення не смикалось.
+  // Підвантажуємо наступні кадри наперед (знімок і червоний шар разом).
   useEffect(() => {
     if (!idx || sel === null) return;
     for (let k = 1; k <= 3; k++) {
       const it = idx.items[(sel + k) % n];
-      preload(`${BASE}${idx.location}/${it.image}`);
+      preload(`${BASE}${idx.location}/${it.image}`, `${BASE}${idx.location}/${it.overlay}`);
     }
   }, [idx, sel, n]);
 
@@ -114,6 +87,7 @@ export default function ImageView({ locations }) {
   const maxVal = Math.max(1, ...idx.items.map((i) => i.window.mean_excess ?? 0));
   const lv = level(item.window.mean_excess);
   const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
+  const DB = <Term k="db">дБ</Term>;
 
   return (
     <div className="imgview">
@@ -149,11 +123,26 @@ export default function ImageView({ locations }) {
             );
           })}
         </div>
-        <p className="muted">Висота стовпчика: середнє перевищення шумового дна у вікні. Синій: до події, оранжевий: після, сірий: інший рік.</p>
+        <div className="legendline" aria-label="Пояснення кольорів дат">
+          <Tip className="seg pre" text="Синя заливка в кнопці дати: знімок зроблено ДО події (того ж року).">&nbsp;</Tip>
+          <Tip className="seg post" text="Оранжева заливка: знімок зроблено ПІСЛЯ події.">&nbsp;</Tip>
+          <Tip className="seg other" text="Сіра заливка: знімок іншого року, не пов'язаний з подією.">&nbsp;</Tip>
+          <Tip className="seg height" text="Висота заливки в кнопці: середнє перевищення шумового дна у вікні навколо точки. Чим вище, тим більше завад.">&nbsp;</Tip>
+        </div>
 
         <h2>Шар</h2>
-        <label><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} /> Показати перевищення шуму</label>
-        <label>Прозорість <input type="range" min="0.2" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(+e.target.value)} /></label>
+        <label>
+          <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />{" "}
+          <Tip text="Червоний шар на знімку: де «шумове дно» радара вище за спокійний рівень. Чим червоніше й щільніше, тим сильніше перевищення.">
+            Показати перевищення шуму
+          </Tip>
+        </label>
+        <label>
+          <Tip text="Наскільки видно червоний шар: 1 це майже суцільний, менше значення дає змогу бачити знімок під ним.">
+            Прозорість
+          </Tip>{" "}
+          <input type="range" min="0.2" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(+e.target.value)} />
+        </label>
       </aside>
 
       <main className="imgmain">
@@ -186,48 +175,36 @@ export default function ImageView({ locations }) {
           <div className="cardhead"><h2>Аналітика: {item.start.slice(0, 16).replace("T", " ")} ({item.sat})</h2></div>
           <ul>
             <li>
-              Вікно: <b>{idx.half_km * 2}×{idx.half_km * 2} км</b> навколо «{idx.name}».
-              <Meaning>площа, для якої нижче рахуємо числа. Решта знімка (сцена) використовується для порівняння.</Meaning>
+              <Term k="window">Вікно</Term>: <b>{idx.half_km * 2}×{idx.half_km * 2} км</b> навколо «{idx.name}».
             </li>
             <li>
-              Середнє перевищення шумового дна у вікні: <b>{fmt(item.window.mean_excess)} дБ</b>, максимум{" "}
-              <b>{fmt(item.window.max_excess)} дБ</b>. Частка вікна понад 3 дБ: <b>{pct(item.window.frac3)}</b>, понад 6 дБ:{" "}
+              Середнє <Term k="excess">перевищення</Term> <Term k="floor">шумового дна</Term> у вікні:{" "}
+              <b>{fmt(item.window.mean_excess)} {DB}</b>, максимум <b>{fmt(item.window.max_excess)} {DB}</b>.{" "}
+              <Term k="frac">Частка вікна</Term> понад 3 {DB}: <b>{pct(item.window.frac3)}</b>, понад 6 {DB}:{" "}
               <b>{pct(item.window.frac6)}</b>.
-              <Meaning>
-                наскільки сильніше за спокійний рівень «шумить» радар біля точки. До 1,5 дБ це звичайний фон (береги, хвилі, кораблі),
-                3 дБ і більше це помітні яскраві смуги на знімку. Частка показує, яка частина вікна під смугами.
-              </Meaning>
             </li>
             <li>
-              Уся сцена: середнє <b>{fmt(item.scene.mean_excess)} дБ</b>, понад 3 дБ: <b>{pct(item.scene.frac3)}</b>.
-              <Meaning>
-                те саме по всьому знімку (≈250 км). Якщо біля точки значно більше, ніж по сцені, джерело, імовірно, поруч. Якщо
-                приблизно однаково, це скоріше загальний ефект знімка.
-              </Meaning>
+              Уся <Term k="scene">сцена</Term>: середнє <b>{fmt(item.scene.mean_excess)} {DB}</b>, понад 3 {DB}:{" "}
+              <b>{pct(item.scene.frac3)}</b>.
             </li>
             {esa && (
               <li>
-                Власний звіт Sentinel-1 про завади (ESA): виявлено у <b>{esa.n_detected}</b> із {esa.n_noise} вимірювань шуму,
-                макс. KL-дивергенція <b>{fmt(esa.max_kl, 0)}</b>, макс. відношення потужностей у смузі до поза смугою{" "}
-                <b>{fmt(esa.ratio_max)}</b>.
-                <Meaning>
-                  це незалежна оцінка самого супутника, яку він записує під час зйомки. Більше виявлень і більше відношення означає
-                  сильніші завади в сцені. Пороги ESA нам невідомі, тому цифри корисні лише для порівняння зі знімками цієї ж
-                  точки та з нашим методом (збіг двох незалежних способів підсилює висновок).
-                </Meaning>
+                Власний <Term k="esa">звіт Sentinel-1 про завади (ESA)</Term>: виявлено у <b>{esa.n_detected}</b> із {esa.n_noise}{" "}
+                вимірювань шуму, макс. <Term k="kl">KL-дивергенція</Term> <b>{fmt(esa.max_kl, 0)}</b>, макс.{" "}
+                <Term k="ratio">відношення потужностей у смузі до поза смугою</Term> <b>{fmt(esa.ratio_max)}</b>.
               </li>
             )}
           </ul>
-          <p className="muted">Геоприв'язка (RMS): {fmt(item.geo_rms_px, 2)} px. Різні супутники мають різний власний шум, порівнюй знімки одного.</p>
+          <p className="note">Геоприв'язка (RMS): {fmt(item.geo_rms_px, 2)} px. Різні супутники мають різний власний шум, порівнюй знімки одного.</p>
         </section>
 
         <section className="card verdictcard">
           <div className="cardhead"><h2>Висновок щодо цього знімка</h2></div>
           {verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)}
-          <p className="muted">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
+          <p className="note">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
         </section>
 
-        <Compare idx={idx} sel={sel} onPick={(k) => { setPlaying(false); setSel(k); window.scrollTo?.(0, 0); }} />
+        <Compare idx={idx} sel={sel} onPick={(k) => { setPlaying(false); setSel(k); }} />
       </main>
     </div>
   );
