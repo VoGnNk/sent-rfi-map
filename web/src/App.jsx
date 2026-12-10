@@ -20,6 +20,7 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="tabs">
+        <span className="logo glitch" data-text="RFI//PROBE">RFI//PROBE</span>
         <button className={tab === "images" ? "on" : ""} onClick={() => setTab("images")}>Знімки</button>
         <button className={tab === "scenes" ? "on" : ""} onClick={() => setTab("scenes")}>Карта сцен</button>
       </nav>

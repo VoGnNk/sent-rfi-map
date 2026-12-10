@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-export const SAT_COLOR = { S1A: "#2060c0", S1C: "#2e8b57", S1D: "#8a3ab9", S1B: "#888" };
+import { SAT_COLOR } from "./insights.js";
+export { SAT_COLOR };
 
 function tip(lines) {
   // textContent замість HTML: дані ніколи не інтерпретуються як розмітка.
