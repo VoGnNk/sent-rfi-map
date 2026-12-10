@@ -89,10 +89,11 @@ class Window:
     row_idx: np.ndarray  # (n, n) рядок вихідного знімка
     col_idx: np.ndarray  # (n, n) колонка вихідного знімка
     bounds: tuple[float, float, float, float]  # (south, west, north, east)
+    coverage: float = 1.0  # частка вікна, що лежить у сцені (0..1)
 
 
 def northup_window(arr: np.ndarray, gm: GeoMap, lat: float, lon: float,
-                   half_km: float = 20.0, px_m: float = 50.0) -> Window | None:
+                   half_km: float = 20.0, px_m: float = 50.0, min_inside: float = 0.25) -> Window | None:
     n = int(2 * half_km * 1000 / px_m)
     dlat = half_km / 111.32
     dlon = half_km / (111.32 * math.cos(math.radians(lat)))
@@ -102,7 +103,7 @@ def northup_window(arr: np.ndarray, gm: GeoMap, lat: float, lon: float,
     col, row = gm.to_pixel(lon_g, lat_g)
     rows, cols = gm.shape
     inside = (col >= 0) & (col < cols - 1) & (row >= 0) & (row < rows - 1)
-    if inside.mean() < 0.25:
+    if inside.mean() < min_inside:
         return None  # вікно майже не лежить у сцені (частково поза нею: нормально, там NaN)
     ri = np.clip(np.rint(row), 0, rows - 1).astype(np.int64)
     ci = np.clip(np.rint(col), 0, cols - 1).astype(np.int64)
@@ -114,7 +115,7 @@ def northup_window(arr: np.ndarray, gm: GeoMap, lat: float, lon: float,
     nodata = (sub[ri - r0, ci - c0] <= 0) | ~inside
     db = 10.0 * np.log10(np.maximum(vals, 1e-3))
     db[nodata] = np.nan
-    return Window(db, ri, ci, (lat - dlat, lon - dlon, lat + dlat, lon + dlon))
+    return Window(db, ri, ci, (lat - dlat, lon - dlon, lat + dlat, lon + dlon), float(inside.mean()))
 
 
 def window_png(w: Window, path: Path) -> None:

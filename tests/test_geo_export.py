@@ -37,17 +37,17 @@ def _make_scene(root: Path, name: str, start: str, with_tiff=True, size_bytes=No
 def test_build_scenes(tmp_path: Path):
     _make_scene(tmp_path, "S1C_TEST_A.SAFE", "2026-11-08T03:47:54Z")
     _make_scene(tmp_path, "S1A_TEST_B.SAFE", "2025-11-08T15:28:08Z")
-    _make_scene(tmp_path, "S1D_NO_TIFF.SAFE", "2026-01-01T00:00:00Z", with_tiff=False)  # без розміру: пропуск
+    _make_scene(tmp_path, "S1D_NO_TIFF.SAFE", "2026-01-01T00:00:00Z", with_tiff=False)  
     _make_scene(tmp_path, "S1D_DELETED.SAFE", "2026-02-01T00:00:00Z", with_tiff=False, size_bytes=5 * 1024**3)
     pts = [
         locations.Location("inside", "In", 45.8, 33.5, "target"),
         locations.Location("outside", "Out", 10.0, 10.0, "control"),
     ]
     ds = export.build_scenes(tmp_path, pts)
-    assert [s["sat"] for s in ds["scenes"]] == ["S1A", "S1D", "S1C"]  # за датою; без розміру пропущено
-    deleted = ds["scenes"][1]
+    assert [s["sat"] for s in ds["scenes"]] == ["S1A", "S1D", "S1D", "S1C"]  # за датою; сцени без tiff лишаються
+    deleted = ds["scenes"][2]
     assert deleted["on_disk"] is False and deleted["size_gb"] == 5.0  # tiff видалено після аналізу, запис лишився
-    assert ds["scenes"][0]["pass"] == "PM" and ds["scenes"][1]["pass"] == "AM"
+    assert ds["scenes"][0]["pass"] == "PM" and ds["scenes"][3]["pass"] == "AM"
     assert all(s["points"] == ["inside"] for s in ds["scenes"])
     assert ds["scenes"][0]["ring"][0] == [45.0, 34.5]  # [lat, lon]
     assert [p["id"] for p in ds["points"]] == ["inside", "outside"]

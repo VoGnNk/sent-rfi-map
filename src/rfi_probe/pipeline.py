@@ -78,7 +78,8 @@ def cache_state(loc: Location, base: str, half_km: float) -> str:
     return "ok" if (out_root() / loc.id / c["item"]["image"]).is_file() else "todo"
 
 
-def analyze_scene(prod_dir: Path, locs: list[Location], half_km: float = 20.0, force: bool = False) -> dict[str, str]:
+def analyze_scene(prod_dir: Path, locs: list[Location], half_km: float = 20.0, force: bool = False,
+                  min_inside: float = 0.25) -> dict[str, str]:
     """Аналіз однієї сцени для списку точок. Повертає {id точки: ok|outside|cache|error: ...}."""
     meta = json.loads((prod_dir / "product.json").read_text(encoding="utf-8")) if (prod_dir / "product.json").is_file() else {}
     start = meta.get("start", "")
@@ -113,7 +114,7 @@ def analyze_scene(prod_dir: Path, locs: list[Location], half_km: float = 20.0, f
         d.mkdir(parents=True, exist_ok=True)
         cache = d / f"{base}.json"
         try:
-            win = imagery.northup_window(arr, gm, loc.lat, loc.lon, half_km)
+            win = imagery.northup_window(arr, gm, loc.lat, loc.lon, half_km, min_inside=min_inside)
             if win is None:
                 cache.write_text(json.dumps({"half_km": half_km, "item": None}), encoding="utf-8")
                 result[loc.id] = "outside"
@@ -124,7 +125,7 @@ def analyze_scene(prod_dir: Path, locs: list[Location], half_km: float = 20.0, f
                 "id": prod_dir.name, "sat": prod_dir.name[:3],
                 "pass": "AM" if start[11:13] < "12" else "PM",
                 "start": start, "image": f"{base}.png", "overlay": f"{base}_band.png",
-                "bounds": list(win.bounds), "geo_rms_px": round(gm.rms_px, 2),
+                "bounds": list(win.bounds), "geo_rms_px": round(gm.rms_px, 2), "coverage": round(win.coverage, 2),
                 "scene": imagery.band_scene_metrics(bm), "window": imagery.band_window_metrics(bm, win),
                 "esa": esa,
             }

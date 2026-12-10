@@ -4,7 +4,6 @@ import "leaflet/dist/leaflet.css";
 
 import { SAT_COLOR } from "./insights.js";
 export { SAT_COLOR };
-const GREEN = "#1fae5b"; // усі контури сцен зелені
 
 function tip(lines) {
   // textContent замість HTML: дані ніколи не інтерпретуються як розмітка.
@@ -63,10 +62,10 @@ export default function SceneMap({ data }) {
     polys.current = {};
     visible.forEach((s) => {
       const poly = L.polygon(s.ring, {
-        color: GREEN,
-        weight: 1.4,
-        fillColor: GREEN,
-        fillOpacity: 0.06,
+        color: SAT_COLOR[s.sat] ?? "#555",
+        weight: 1.2,
+        fillColor: SAT_COLOR[s.sat] ?? "#555",
+        fillOpacity: 0.03,
       })
         .bindTooltip(tip([s.start.slice(0, 16).replace("T", " "), s.sat, s.pass, `${s.size_gb} ГБ`]), { sticky: true })
         .on("mouseover", () => setHover(s.id))
@@ -80,7 +79,7 @@ export default function SceneMap({ data }) {
   useEffect(() => {
     Object.entries(polys.current).forEach(([id, poly]) => {
       const on = id === hover;
-      poly.setStyle({ weight: on ? 3.5 : 1.4, fillOpacity: on ? 0.3 : 0.06 });
+      poly.setStyle({ weight: on ? 3 : 1.2, fillOpacity: on ? 0.22 : 0.03 });
       if (on) poly.bringToFront();
     });
   }, [hover, visible]);
@@ -135,7 +134,7 @@ export default function SceneMap({ data }) {
                 checked={!!satOn[s]}
                 onChange={(e) => setSatOn({ ...satOn, [s]: e.target.checked })}
               />{" "}
-              <span style={{ color: GREEN }}>●</span> {s} <span className="muted">({n})</span>
+              <span style={{ color: SAT_COLOR[s] ?? "#555" }}>●</span> {s} <span className="muted">({n})</span>
             </label>
           );
         })}
@@ -163,7 +162,7 @@ export default function SceneMap({ data }) {
               onMouseLeave={() => setHover(null)}
               onClick={() => focusScene(s)}
             >
-              <span style={{ color: GREEN }}>●</span> {s.start.slice(0, 10)} {s.start.slice(11, 16)}{" "}
+              <span style={{ color: SAT_COLOR[s.sat] ?? "#555" }}>●</span> {s.start.slice(0, 10)} {s.start.slice(11, 16)}{" "}
               <b>{s.sat}</b> <span className="muted">{s.pass} · {s.size_gb} ГБ{s.on_disk ? "" : " · оброблено"}</span>
             </li>
           ))}

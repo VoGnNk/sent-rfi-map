@@ -21,8 +21,6 @@ def build_scenes(img_dir: Path, points: list[Location]) -> dict:
             continue
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         size = sum(t.stat().st_size for t in tifs) or int(meta.get("size_bytes", 0))
-        if not tifs and not size:
-            continue  # ні файлу, ні запису про розмір: сцену не завантажували
         ring = parse_ring(meta.get("footprint", ""))
         if not ring:
             continue

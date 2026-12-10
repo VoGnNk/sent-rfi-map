@@ -17,6 +17,7 @@ export default function ImageView({ locations }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [events, setEvents] = useState(null);
+  const [shown, setShown] = useState(null); // id знімка, який зараз справді намальовано
 
   useEffect(() => {
     let alive = true;
@@ -57,12 +58,13 @@ export default function ImageView({ locations }) {
   const idx = loc ? indexes[loc] : null;
   const n = idx ? idx.items.length : 0;
 
-  // Відтворення: повзунок сам крокує по знімках у часі.
+  // Відтворення: наступний знімок лише після того, як поточний намальовано, і з паузою вибраної довжини.
+  const curId = idx && sel !== null ? idx.items[sel].id : null;
   useEffect(() => {
-    if (!playing || !n) return;
-    const t = setInterval(() => setSel((s) => (s === null ? 0 : (s + 1) % n)), SPEEDS[speed].ms);
-    return () => clearInterval(t);
-  }, [playing, speed, n]);
+    if (!playing || !n || curId === null || shown !== curId) return;
+    const t = setTimeout(() => setSel((s) => (s === null ? 0 : (s + 1) % n)), SPEEDS[speed].ms);
+    return () => clearTimeout(t);
+  }, [playing, speed, n, shown, curId]);
 
   // Підвантажуємо наступні кадри наперед (знімок і червоний шар разом).
   useEffect(() => {
@@ -84,7 +86,6 @@ export default function ImageView({ locations }) {
   }
 
   const item = idx.items[sel];
-  const maxVal = Math.max(1, ...idx.items.map((i) => i.window.mean_excess ?? 0));
   const lv = level(item.window.mean_excess);
   const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
   const DB = <Term k="db">дБ</Term>;
@@ -92,7 +93,7 @@ export default function ImageView({ locations }) {
   return (
     <div className="imgview">
       <aside className="side">
-        <h1 className="glitch" data-text="Знімки Sentinel-1">Знімки Sentinel-1</h1>
+        <h1>Знімки Sentinel-1</h1>
         <p className="warn">
           ПРОТОТИП. Червоний шар показує, наскільки «шумове дно» радара вище за норму (дБ) уздовж смуг знімка. Це ознака
           сторонніх радіовипромінювань у C-діапазоні, але вона не доводить РЕБ і не каже, чиє джерело. Також можливі
@@ -108,26 +109,18 @@ export default function ImageView({ locations }) {
         </select>
 
         <h2>Дата зйомки</h2>
-        <div className="dates" style={{ maxHeight: 260, overflowY: "auto" }}>
+        <div className="dates">
           {idx.items.map((it, i) => {
             const d = day(it);
-            const phase = idx.event && d.slice(0, 4) === idx.event.slice(0, 4)
-              ? (d < idx.event ? "pre" : d > idx.event ? "post" : "evt") : "other";
             return (
-              <button key={it.id} className={`${i === sel ? "on" : ""} ${phase}`}
+              <button key={it.id} className={`${i === sel ? "on" : ""} ${level(it.window.mean_excess).cls}`}
                       onClick={() => { setPlaying(false); setSel(i); }}
-                      title={`${it.sat}: середнє перевищення ${fmt(it.window.mean_excess)} дБ`}>
-                {d.slice(5)}<span className="yr">{d.slice(0, 4)} {it.sat}</span>
-                <span className="bar" style={{ height: `${((it.window.mean_excess ?? 0) / maxVal) * 100}%` }} />
+                      title={`${d} ${it.sat}: перевищення ${fmt(it.window.mean_excess)} дБ (${level(it.window.mean_excess).name})`}>
+                <b>{d.slice(5)}</b>
+                <small>{d.slice(0, 4)} {it.sat}</small>
               </button>
             );
           })}
-        </div>
-        <div className="legendline" aria-label="Пояснення кольорів дат">
-          <Tip className="seg pre" text="Синя заливка в кнопці дати: знімок зроблено ДО події (того ж року).">&nbsp;</Tip>
-          <Tip className="seg post" text="Оранжева заливка: знімок зроблено ПІСЛЯ події.">&nbsp;</Tip>
-          <Tip className="seg other" text="Сіра заливка: знімок іншого року, не пов'язаний з подією.">&nbsp;</Tip>
-          <Tip className="seg height" text="Висота заливки в кнопці: середнє перевищення шумового дна у вікні навколо точки. Чим вище, тим більше завад.">&nbsp;</Tip>
         </div>
 
         <h2>Шар</h2>
@@ -147,8 +140,13 @@ export default function ImageView({ locations }) {
 
       <main className="imgmain">
         <SarImage src={`${BASE}${idx.location}/${item.image}`} overSrc={`${BASE}${idx.location}/${item.overlay}`}
-                  showOver={overlay} opacity={opacity} label={idx.name} />
-        <p className="muted nodata">Штрихування: у цьому місці знімка немає (край сцени). Хрестик: сама точка «{idx.name}».</p>
+                  showOver={overlay} opacity={opacity} label={idx.name} onPainted={() => setShown(item.id)} />
+        <p className="muted nodata">
+          Штрихування: у цьому місці знімка немає (край сцени). Хрестик: сама точка «{idx.name}».
+          {item.coverage !== undefined && item.coverage < 0.6 && (
+            <> <b>Цей знімок накриває лише {Math.round(item.coverage * 100)}% вікна</b>, тому числа нижче стосуються лише цієї частини.</>
+          )}
+        </p>
 
         <div className="player">
           <button className="play" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Пауза" : "Відтворити"}>
@@ -167,7 +165,7 @@ export default function ImageView({ locations }) {
           <span className={`lv ${lv.cls}`}>{lv.name}: {fmt(item.window.mean_excess)} дБ</span> · знімок {sel + 1} із {n}
         </div>
 
-        <Timeline items={idx.items} event={idx.event} events={events} sel={sel}
+        <Timeline items={idx.items} events={events} sel={sel}
                   onSelect={(k) => { setPlaying(false); setSel(k); }} />
         <Glossary />
 
@@ -204,7 +202,7 @@ export default function ImageView({ locations }) {
           <p className="note">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
         </section>
 
-        <Compare idx={idx} sel={sel} onPick={(k) => { setPlaying(false); setSel(k); }} />
+        <Compare idx={idx} sel={sel} overlay={overlay} opacity={opacity} onPick={(k) => { setPlaying(false); setSel(k); }} />
       </main>
     </div>
   );

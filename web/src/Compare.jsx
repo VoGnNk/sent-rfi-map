@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import SarImage from "./SarImage.jsx";
+import { Term } from "./terms.jsx";
 import { day, eventStats, eventVerdict, fmt, pct } from "./insights.js";
 
 const BASE = `${import.meta.env.BASE_URL}data/images/`;
@@ -18,14 +19,16 @@ function Tile({ title, s, tone }) {
   );
 }
 
-export default function Compare({ idx, sel, onPick }) {
+export default function Compare({ idx, sel, onPick, overlay, opacity }) {
   const items = idx.items;
-  const [days, setDays] = useState(30);
-  const st = useMemo(() => (idx.event ? eventStats(items, idx.event, days) : null), [idx, days, items]);
-
-  // Порівняння двох довільних знімків: A = поточний, B = обираємо (типово найближчий рік тому або перший).
-  const [bId, setBId] = useState(null);
   const a = items[sel];
+  const [days, setDays] = useState(30);
+  const [pivotPick, setPivotPick] = useState(null); // null = дата поточного знімка
+  const pivot = pivotPick ?? day(a);
+  const st = useMemo(() => eventStats(items, pivot, days), [items, pivot, days]);
+
+  // Порівняння двох довільних знімків: A = поточний, B = обираємо (типово найближчий рік тому).
+  const [bId, setBId] = useState(null);
   const b = useMemo(() => {
     const picked = items.find((i) => i.id === bId);
     if (picked) return picked;
@@ -39,25 +42,28 @@ export default function Compare({ idx, sel, onPick }) {
     <section className="card compare">
       <div className="cardhead"><h2>Порівняння</h2></div>
 
-      {st && (
-        <>
-          <p className="muted">
-            Подія {st.ev}. Середнє перевищення шумового дна у вікні навколо точки за проміжок{" "}
-            <select value={days} onChange={(e) => setDays(+e.target.value)} className="inline">
-              {[14, 30, 60, 90].map((d) => <option key={d} value={d}>±{d} днів</option>)}
-            </select>{" "}
-            до та після події.
-          </p>
-          <div className="tiles">
-            <Tile title="До події" s={st.before} tone="pre" />
-            <Tile title="Після події" s={st.after} tone="post" />
-            <Tile title="Рік раніше (той самий проміжок)" s={st.prev} tone="prev" />
-          </div>
-          <div className="verdict">
-            <b>Висновок.</b> {eventVerdict(st).map((t, k) => <span key={k}> {t}</span>)}
-          </div>
-        </>
-      )}
+      <p className="cmpbar">
+        Дата:{" "}
+        <input type="date" value={pivot} min={day(items[0])} max={day(items[items.length - 1])}
+               onChange={(e) => e.target.value && setPivotPick(e.target.value)} className="inline" />{" "}
+        {pivotPick && <button className="ghost" onClick={() => setPivotPick(null)}>як у поточного знімка</button>}{" "}
+        Проміжок:{" "}
+        <select value={days} onChange={(e) => setDays(+e.target.value)} className="inline">
+          {[14, 30, 60, 90].map((d) => <option key={d} value={d}>±{d} днів</option>)}
+        </select>
+      </p>
+      <p className="muted">
+        Середнє <Term k="excess">перевищення</Term> <Term k="floor">шумового дна</Term> у вікні навколо точки: до цієї дати, після неї
+        і того ж проміжку роком раніше.
+      </p>
+      <div className="tiles">
+        <Tile title={`До ${pivot}`} s={st.before} tone="pre" />
+        <Tile title={`Після ${pivot}`} s={st.after} tone="post" />
+        <Tile title="Рік раніше (той самий проміжок)" s={st.prev} tone="prev" />
+      </div>
+      <div className="verdict">
+        <b>Висновок.</b> {eventVerdict(st).map((t, k) => <span key={k}> {t}</span>)}
+      </div>
 
       <h3>Порівняти два знімки</h3>
       <div className="pair">
@@ -74,7 +80,7 @@ export default function Compare({ idx, sel, onPick }) {
               )}
             </div>
             <SarImage src={`${BASE}${idx.location}/${it.image}`} overSrc={`${BASE}${idx.location}/${it.overlay}`}
-                      showOver opacity={0.9} label={`Знімок ${tag}`} />
+                      showOver={overlay} opacity={opacity} label={`Знімок ${tag}`} />
             <div className="muted">
               Перевищення {fmt(it.window.mean_excess)} дБ · понад 3 дБ: {pct(it.window.frac3)} · {it.sat}, {it.pass === "AM" ? "ранок" : "вечір"}
             </div>

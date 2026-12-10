@@ -56,7 +56,7 @@ def cmd_fetch_images(args: argparse.Namespace) -> int:
 
     loc = _one_location(args.location)
     session = new_session()
-    products = catalogue.search(session, loc.bbox(), args.start, args.end, args.limit, args.product)
+    products = catalogue.search(session, loc.bbox(args.bbox_half_deg), args.start, args.end, args.limit, args.product)
     print(f"Сцен над {loc.name}: {len(products)}")
     total = 0
     plan = []
@@ -175,7 +175,9 @@ def cmd_analyze_images(args: argparse.Namespace) -> int:
     for prod_dir in dirs:
         if not (prod_dir / "product.json").is_file() or not pipeline._tiffs(prod_dir):
             continue
-        res = pipeline.analyze_scene(prod_dir, [loc], args.half_km, args.force)[loc.id]
+        if args.only and args.only not in prod_dir.name:
+            continue
+        res = pipeline.analyze_scene(prod_dir, [loc], args.half_km, args.force, args.min_inside)[loc.id]
         print(f"{prod_dir.name[:3]} {prod_dir.name[17:25]}: {res}")
     n = pipeline.write_index(loc, args.half_km)
     print(f"Знімків у індексі {loc.id}: {n}")
@@ -293,6 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     fi.add_argument("--end", type=date.fromisoformat, required=True)
     fi.add_argument("--pol", default="VV", choices=["VV", "VH"])
     fi.add_argument("--limit", type=int, default=20)
+    fi.add_argument("--bbox-half-deg", type=float, default=0.05,
+                    help="півсторона bbox пошуку навколо точки в градусах (збільш, щоб ловити сцени, що лише зачіпають вікно)")
     fi.add_argument("--max-total", type=int, default=12, help="ліміт сцен за запуск")
     fi.add_argument("--product", default="IW_GRDH", choices=sorted(catalogue.PRODUCT_TOKENS))
     fi.add_argument("--yes", action="store_true")
@@ -318,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--location", required=True)
     an.add_argument("--half-km", type=float, default=20.0)
     an.add_argument("--force", action="store_true", help="перерахувати навіть уже оброблені знімки")
+    an.add_argument("--min-inside", type=float, default=0.25, help="мінімальна частка вікна всередині сцени (0..1)")
+    an.add_argument("--only", help="обробити лише сцени, у назві яких є цей рядок")
     an.set_defaults(func=cmd_analyze_images)
 
     ra = sub.add_parser("run-all", help="ВСЕ для багатьох точок: скачати, проаналізувати, видалити tiff (відновлюється)")
