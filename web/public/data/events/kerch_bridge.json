@@ -1,0 +1,662 @@
+{
+ "location": "kerch_bridge",
+ "start": "2025-01-01",
+ "end": "2026-12-10",
+ "firms_radius_km": 25.0,
+ "acled_radius_km": 60.0,
+ "firms_source": "VIIRS NOAA-20 (SP+NRT), без низької впевненості",
+ "firms_daily": [
+  {
+   "date": "2025-01-26",
+   "n": 1,
+   "frp_max": 4.0
+  },
+  {
+   "date": "2025-03-09",
+   "n": 1,
+   "frp_max": 4.2
+  },
+  {
+   "date": "2025-03-30",
+   "n": 1,
+   "frp_max": 3.0
+  },
+  {
+   "date": "2025-04-14",
+   "n": 2,
+   "frp_max": 3.4
+  },
+  {
+   "date": "2025-04-30",
+   "n": 3,
+   "frp_max": 6.6
+  },
+  {
+   "date": "2025-05-02",
+   "n": 2,
+   "frp_max": 2.3
+  },
+  {
+   "date": "2025-05-03",
+   "n": 1,
+   "frp_max": 0.5
+  },
+  {
+   "date": "2025-05-21",
+   "n": 1,
+   "frp_max": 2.5
+  },
+  {
+   "date": "2025-05-24",
+   "n": 4,
+   "frp_max": 1.5
+  },
+  {
+   "date": "2025-06-19",
+   "n": 2,
+   "frp_max": 22.3
+  },
+  {
+   "date": "2025-07-01",
+   "n": 2,
+   "frp_max": 0.9
+  },
+  {
+   "date": "2025-07-06",
+   "n": 1,
+   "frp_max": 1.6
+  },
+  {
+   "date": "2025-07-16",
+   "n": 1,
+   "frp_max": 3.3
+  },
+  {
+   "date": "2025-07-18",
+   "n": 3,
+   "frp_max": 0.9
+  },
+  {
+   "date": "2025-07-24",
+   "n": 1,
+   "frp_max": 3.9
+  },
+  {
+   "date": "2025-07-26",
+   "n": 3,
+   "frp_max": 6.2
+  },
+  {
+   "date": "2025-07-27",
+   "n": 5,
+   "frp_max": 4.5
+  },
+  {
+   "date": "2025-07-28",
+   "n": 5,
+   "frp_max": 3.8
+  },
+  {
+   "date": "2025-07-30",
+   "n": 2,
+   "frp_max": 1.9
+  },
+  {
+   "date": "2025-08-06",
+   "n": 3,
+   "frp_max": 3.0
+  },
+  {
+   "date": "2025-08-07",
+   "n": 11,
+   "frp_max": 26.1
+  },
+  {
+   "date": "2025-08-08",
+   "n": 2,
+   "frp_max": 1.2
+  },
+  {
+   "date": "2025-08-09",
+   "n": 6,
+   "frp_max": 11.3
+  },
+  {
+   "date": "2025-08-13",
+   "n": 1,
+   "frp_max": 2.8
+  },
+  {
+   "date": "2025-08-14",
+   "n": 2,
+   "frp_max": 5.4
+  },
+  {
+   "date": "2025-08-20",
+   "n": 3,
+   "frp_max": 7.3
+  },
+  {
+   "date": "2025-08-23",
+   "n": 2,
+   "frp_max": 7.6
+  },
+  {
+   "date": "2025-08-24",
+   "n": 2,
+   "frp_max": 3.2
+  },
+  {
+   "date": "2025-08-26",
+   "n": 1,
+   "frp_max": 2.5
+  },
+  {
+   "date": "2025-09-03",
+   "n": 1,
+   "frp_max": 2.9
+  },
+  {
+   "date": "2025-09-06",
+   "n": 4,
+   "frp_max": 17.8
+  },
+  {
+   "date": "2025-09-07",
+   "n": 1,
+   "frp_max": 171.0
+  },
+  {
+   "date": "2025-09-08",
+   "n": 1,
+   "frp_max": 49.9
+  },
+  {
+   "date": "2025-09-10",
+   "n": 1,
+   "frp_max": 1.4
+  },
+  {
+   "date": "2025-09-12",
+   "n": 5,
+   "frp_max": 25.2
+  },
+  {
+   "date": "2025-09-14",
+   "n": 3,
+   "frp_max": 7.9
+  },
+  {
+   "date": "2025-09-26",
+   "n": 7,
+   "frp_max": 12.1
+  },
+  {
+   "date": "2025-10-03",
+   "n": 2,
+   "frp_max": 0.7
+  },
+  {
+   "date": "2025-10-06",
+   "n": 1,
+   "frp_max": 0.5
+  },
+  {
+   "date": "2025-11-02",
+   "n": 1,
+   "frp_max": 0.6
+  },
+  {
+   "date": "2026-03-02",
+   "n": 1,
+   "frp_max": 3.3
+  },
+  {
+   "date": "2026-03-09",
+   "n": 2,
+   "frp_max": 2.2
+  },
+  {
+   "date": "2026-03-12",
+   "n": 3,
+   "frp_max": 2.9
+  },
+  {
+   "date": "2026-03-14",
+   "n": 1,
+   "frp_max": 4.3
+  },
+  {
+   "date": "2026-03-18",
+   "n": 2,
+   "frp_max": 4.7
+  },
+  {
+   "date": "2026-03-29",
+   "n": 1,
+   "frp_max": 2.6
+  },
+  {
+   "date": "2026-04-12",
+   "n": 1,
+   "frp_max": 2.4
+  },
+  {
+   "date": "2026-04-17",
+   "n": 1,
+   "frp_max": 5.8
+  },
+  {
+   "date": "2026-05-03",
+   "n": 1,
+   "frp_max": 4.7
+  },
+  {
+   "date": "2026-05-12",
+   "n": 1,
+   "frp_max": 3.0
+  },
+  {
+   "date": "2026-05-24",
+   "n": 1,
+   "frp_max": 2.8
+  },
+  {
+   "date": "2026-06-13",
+   "n": 1,
+   "frp_max": 3.7
+  },
+  {
+   "date": "2026-06-14",
+   "n": 2,
+   "frp_max": 1.0
+  },
+  {
+   "date": "2026-06-15",
+   "n": 1,
+   "frp_max": 2.2
+  },
+  {
+   "date": "2026-06-20",
+   "n": 6,
+   "frp_max": 4.3
+  },
+  {
+   "date": "2026-06-21",
+   "n": 10,
+   "frp_max": 80.9
+  },
+  {
+   "date": "2026-06-22",
+   "n": 5,
+   "frp_max": 15.7
+  },
+  {
+   "date": "2026-06-23",
+   "n": 8,
+   "frp_max": 28.3
+  },
+  {
+   "date": "2026-06-24",
+   "n": 1,
+   "frp_max": 1.3
+  },
+  {
+   "date": "2026-06-25",
+   "n": 3,
+   "frp_max": 0.6
+  },
+  {
+   "date": "2026-06-29",
+   "n": 1,
+   "frp_max": 1.7
+  },
+  {
+   "date": "2026-06-30",
+   "n": 8,
+   "frp_max": 14.2
+  },
+  {
+   "date": "2026-07-01",
+   "n": 1,
+   "frp_max": 1.7
+  },
+  {
+   "date": "2026-07-03",
+   "n": 4,
+   "frp_max": 5.1
+  },
+  {
+   "date": "2026-07-06",
+   "n": 3,
+   "frp_max": 9.6
+  },
+  {
+   "date": "2026-07-07",
+   "n": 2,
+   "frp_max": 6.0
+  },
+  {
+   "date": "2026-07-08",
+   "n": 3,
+   "frp_max": 1.9
+  },
+  {
+   "date": "2026-07-10",
+   "n": 1,
+   "frp_max": 2.7
+  },
+  {
+   "date": "2026-07-11",
+   "n": 5,
+   "frp_max": 5.7
+  },
+  {
+   "date": "2026-07-12",
+   "n": 9,
+   "frp_max": 2.9
+  },
+  {
+   "date": "2026-07-13",
+   "n": 3,
+   "frp_max": 12.7
+  },
+  {
+   "date": "2026-07-14",
+   "n": 4,
+   "frp_max": 1.7
+  },
+  {
+   "date": "2026-07-16",
+   "n": 13,
+   "frp_max": 6.2
+  },
+  {
+   "date": "2026-07-17",
+   "n": 5,
+   "frp_max": 8.3
+  },
+  {
+   "date": "2026-07-19",
+   "n": 5,
+   "frp_max": 3.3
+  },
+  {
+   "date": "2026-07-21",
+   "n": 2,
+   "frp_max": 3.0
+  },
+  {
+   "date": "2026-07-26",
+   "n": 2,
+   "frp_max": 3.1
+  },
+  {
+   "date": "2026-07-27",
+   "n": 2,
+   "frp_max": 3.8
+  },
+  {
+   "date": "2026-07-28",
+   "n": 2,
+   "frp_max": 4.5
+  },
+  {
+   "date": "2026-07-29",
+   "n": 4,
+   "frp_max": 6.8
+  },
+  {
+   "date": "2026-07-30",
+   "n": 9,
+   "frp_max": 12.7
+  },
+  {
+   "date": "2026-07-31",
+   "n": 24,
+   "frp_max": 49.6
+  },
+  {
+   "date": "2026-08-01",
+   "n": 4,
+   "frp_max": 28.9
+  },
+  {
+   "date": "2026-08-02",
+   "n": 5,
+   "frp_max": 5.1
+  },
+  {
+   "date": "2026-08-07",
+   "n": 6,
+   "frp_max": 8.5
+  },
+  {
+   "date": "2026-08-08",
+   "n": 2,
+   "frp_max": 7.5
+  },
+  {
+   "date": "2026-08-10",
+   "n": 1,
+   "frp_max": 2.9
+  },
+  {
+   "date": "2026-08-11",
+   "n": 7,
+   "frp_max": 8.4
+  },
+  {
+   "date": "2026-08-13",
+   "n": 2,
+   "frp_max": 14.2
+  },
+  {
+   "date": "2026-08-15",
+   "n": 1,
+   "frp_max": 0.2
+  },
+  {
+   "date": "2026-08-16",
+   "n": 1,
+   "frp_max": 1.3
+  },
+  {
+   "date": "2026-08-19",
+   "n": 1,
+   "frp_max": 1.9
+  },
+  {
+   "date": "2026-08-20",
+   "n": 1,
+   "frp_max": 0.9
+  },
+  {
+   "date": "2026-08-22",
+   "n": 8,
+   "frp_max": 26.6
+  },
+  {
+   "date": "2026-08-23",
+   "n": 8,
+   "frp_max": 9.8
+  },
+  {
+   "date": "2026-08-24",
+   "n": 1,
+   "frp_max": 43.3
+  },
+  {
+   "date": "2026-08-25",
+   "n": 4,
+   "frp_max": 12.5
+  },
+  {
+   "date": "2026-08-26",
+   "n": 1,
+   "frp_max": 0.9
+  },
+  {
+   "date": "2026-08-29",
+   "n": 4,
+   "frp_max": 24.8
+  },
+  {
+   "date": "2026-08-30",
+   "n": 3,
+   "frp_max": 7.4
+  },
+  {
+   "date": "2026-09-03",
+   "n": 1,
+   "frp_max": 2.9
+  },
+  {
+   "date": "2026-09-04",
+   "n": 2,
+   "frp_max": 107.1
+  },
+  {
+   "date": "2026-09-09",
+   "n": 1,
+   "frp_max": 1.2
+  },
+  {
+   "date": "2026-09-11",
+   "n": 1,
+   "frp_max": 4.9
+  },
+  {
+   "date": "2026-09-12",
+   "n": 6,
+   "frp_max": 7.7
+  },
+  {
+   "date": "2026-09-18",
+   "n": 1,
+   "frp_max": 1.6
+  },
+  {
+   "date": "2026-09-21",
+   "n": 1,
+   "frp_max": 3.7
+  },
+  {
+   "date": "2026-09-26",
+   "n": 1,
+   "frp_max": 2.7
+  },
+  {
+   "date": "2026-09-30",
+   "n": 6,
+   "frp_max": 13.1
+  },
+  {
+   "date": "2026-10-03",
+   "n": 1,
+   "frp_max": 1.7
+  }
+ ],
+ "acled": [
+  {
+   "id": "UKR210920",
+   "date": "2025-02-25",
+   "type": "Strategic developments",
+   "sub": "Disrupted weapons use",
+   "lat": 45.3581,
+   "lon": 36.4675,
+   "dist_km": 6.8,
+   "notes": "Interception: On 25 February 2025, in the evening, explosions were heard near Kerch, Crimea, likely as a result of the interception of Ukrainian drones by Russian air defense. No casualties.",
+   "source": "Novoye Vremya Ukraine"
+  },
+  {
+   "id": "UKR236807",
+   "date": "2025-04-21",
+   "type": "Strategic developments",
+   "sub": "Change to group/activity",
+   "lat": 45.3763,
+   "lon": 36.2912,
+   "dist_km": 19.0,
+   "notes": "Movement of forces: Around 21 April 2025 (as reported), Russian military forces moved multiple launch containers with S-300/S-400 missiles from Kerch in the direction of Baherovo village, Crimea (coded to Baherovo, Crimea).",
+   "source": "Black Sea News"
+  },
+  {
+   "id": "UKR237649",
+   "date": "2025-06-03",
+   "type": "Explosions/Remote violence",
+   "sub": "Remote explosive/landmine/IED",
+   "lat": 45.3162,
+   "lon": 36.5686,
+   "dist_km": 4.6,
+   "notes": "On 3 June 2025, the Security Service of Ukraine hit a key bridge connecting Russian and occupied Crimea with underwater explosives near Kerch Strait, Crimea. According to Russian sources, Russian Forces intercepted a Ukrainian drone over the bridge. No casualties.",
+   "source": "24 Channel; Activatica; Liveuamap; Meduza; Ministry of Defence of Russia; Novoye Vremya Ukraine; RFE/RL; Stop Corruption"
+  },
+  {
+   "id": "UKR243924",
+   "date": "2025-06-30",
+   "type": "Explosions/Remote violence",
+   "sub": "Air/drone strike",
+   "lat": 45.3581,
+   "lon": 36.4675,
+   "dist_km": 6.8,
+   "notes": "On 30 June 2025, explosions were heard (likely due to Ukrainian drone strikes) in occupied Kerch, Crimea. Casualties unknown.",
+   "source": "Novoye Vremya Ukraine"
+  },
+  {
+   "id": "UKR305294",
+   "date": "2025-08-02",
+   "type": "Explosions/Remote violence",
+   "sub": "Air/drone strike",
+   "lat": 45.4239,
+   "lon": 36.5632,
+   "dist_km": 13.7,
+   "notes": "On 2 August 2025, at night, three loud explosions occurred in the Russian-held Yurkino (Crimea). It is likely that Ukrainian drones/cruise missiles targeted military infrastructure as Russian air defense systems attempted to shoot down Ukrainian aerial objects. Casualties unknown.",
+   "source": "Black Sea News"
+  },
+  {
+   "id": "UKR305737",
+   "date": "2025-08-02",
+   "type": "Explosions/Remote violence",
+   "sub": "Air/drone strike",
+   "lat": 45.389,
+   "lon": 36.5821,
+   "dist_km": 10.8,
+   "notes": "On 2 August 2025, at night, a number of loud explosions occurred in the Russian-held Glazovka (Crimea). It is likely that Ukrainian drones/cruise missiles targeted military infrastructure as Russian air defense systems attempted to shoot down aerial objects. Casualties unknown.",
+   "source": "Black Sea News"
+  },
+  {
+   "id": "UKR255540",
+   "date": "2025-08-17",
+   "type": "Strategic developments",
+   "sub": "Disrupted weapons use",
+   "lat": 45.2959,
+   "lon": 35.7733,
+   "dist_km": 57.8,
+   "notes": "Defusal: On 17 August 2025, Russian rescuers defused 9 explosive devices near Lenine, Crimea. No casualties.",
+   "source": "Kommersant"
+  },
+  {
+   "id": "UKR305309",
+   "date": "2025-08-18",
+   "type": "Strategic developments",
+   "sub": "Disrupted weapons use",
+   "lat": 45.3581,
+   "lon": 36.4675,
+   "dist_km": 6.8,
+   "notes": "Weapons seizure: Around 18 August 2025 (as reported), the Federal Security Service officers (FSB) retrieved an explosive device in the car that was supposed to be blown up on the Kerch Bridge in the Russian-held Kerch town (Crimea). The FSB detained the driver (an 'involuntary suicide bomber') and others involved who were acting under the orders of the Ukrainian Security Services (SBU).",
+   "source": "Black Sea News"
+  },
+  {
+   "id": "UKR295521",
+   "date": "2025-09-15",
+   "type": "Violence against civilians",
+   "sub": "Abduction/forced disappearance",
+   "lat": 45.3581,
+   "lon": 36.4675,
+   "dist_km": 6.8,
+   "notes": "Around 15 September 2025 (as reported), Russian Security Services (FSB) abducted a Ukrainian scientist in the Russian-held Kerch town, Crimea. He was accused of 'creating a threat to the security of the Russian Federation' due to his participation in international scientific forums as a representative of Ukraine. He was later charged of 'high treason' and his case is still under investigation.",
+   "source": "Kharkiv Human Rights Protection Group"
+  }
+ ],
+ "acled_note": "Безкоштовний акаунт ACLED бачить лише події старше 12 місяців."
+}

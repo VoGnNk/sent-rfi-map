@@ -1,9 +1,7 @@
-"""Завантаження ЛИШЕ RFI-анотацій із продукту (а не гігабайтного архіву).
+"""Завантаження ОДНОГО tiff-знімка поляризації (≈0.8 ГБ) із продукту Sentinel-1 GRD, а не всього архіву.
 
-УВАГА (не перевірено на живому API): документація CDSE описує лише ЛІСТИНГ вузлів
-(.../Nodes). Завантаження окремого файлу через .../Nodes(<файл>)/$value там не
-задокументоване; код припускає, що воно працює. Якщо ні, fetch завершиться чіткою
-помилкою, а повний архів завантажувати треба вручну.
+Перевірено на живому API: перегляд вузлів .../Nodes та завантаження файлу .../Nodes(<файл>)/$value працюють.
+Усе, що приходить від сервера (імена файлів, Id), проходить регулярні вирази; запис лише під каталог даних.
 """
 
 from __future__ import annotations
@@ -17,24 +15,24 @@ from pathlib import Path
 import requests
 
 from .catalogue import NAME_RE, Product
-from .config import DOWNLOAD_URL, MAX_RFI_FILE_BYTES
+from .config import DOWNLOAD_URL
 from .http import safe_get
 
-# Дозволяємо лише прості XML-імена файлів (без шляхів і спецсимволів).
-FILENAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,200}\.xml$")
+TIFF_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,200}\.tiff?$")
+MAX_IMAGE_BYTES = 4 * 1024**3  # жорсткий ліміт на один знімок (GRDH VV ≈ 1 ГБ)
 
 
-def safe_filename(name: str) -> str:
-    if not FILENAME_RE.match(name) or ".." in name:
-        raise ValueError("Небезпечна назва файлу від сервера, пропускаю")
+def safe_tiff_name(name: str) -> str:
+    if not TIFF_RE.match(name) or ".." in name:
+        raise ValueError("Небезпечна назва файлу від сервера")
     return name
 
 
-def _safe_dest(raw_dir: Path, product_name: str, filename: str) -> Path:
+def safe_image_dest(img_dir: Path, product_name: str, filename: str) -> Path:
     if not NAME_RE.match(product_name):
         raise ValueError("Небезпечна назва продукту")
-    dest = (raw_dir / product_name / safe_filename(filename)).resolve()
-    if raw_dir.resolve() not in dest.parents:
+    dest = (img_dir / product_name / safe_tiff_name(filename)).resolve()
+    if img_dir.resolve() not in dest.parents:
         raise ValueError("Спроба запису поза каталогом даних")
     return dest
 
@@ -51,43 +49,91 @@ def _nodes_url(product: Product, path: list[str]) -> str:
     return f"{DOWNLOAD_URL}/Products({product.id}){chain}"
 
 
-def list_rfi_files(session: requests.Session, token: str, product: Product) -> list[str]:
-    url = _nodes_url(product, [_root_node(product), "annotation", "rfi"]) + "/Nodes"
+def list_measurement(session: requests.Session, token: str | None, product: Product,
+                     pol: str = "vv") -> tuple[str, int] | None:
+    """(ім'я tiff, розмір у байтах) для потрібної поляризації або None."""
+    url = _nodes_url(product, [_root_node(product), "measurement"]) + "/Nodes"
     payload = safe_get(session, url, token=token).json()
-    names = [n.get("Name", "") for n in payload.get("result", [])]
-    return [n for n in names if FILENAME_RE.match(n)]
+    marker = f"-{pol.lower()}-"
+    for n in payload.get("result", []):
+        name = n.get("Name", "")
+        if TIFF_RE.match(name) and marker in name.lower():
+            return name, int(n.get("ContentLength", 0))
+    return None
 
 
-def fetch_rfi_files(
-    session: requests.Session, token: str, product: Product, raw_dir: Path
-) -> list[Path]:
-    saved: list[Path] = []
-    for fname in list_rfi_files(session, token, product):
-        dest = _safe_dest(raw_dir, product.name, fname)
-        if dest.exists():
-            saved.append(dest)
-            continue
-        url = _nodes_url(product, [_root_node(product), "annotation", "rfi", fname]) + "/$value"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dest.with_suffix(dest.suffix + ".part")
-        total = 0
-        with safe_get(session, url, token=token, stream=True) as resp, open(tmp, "wb") as fh:
-            for chunk in resp.iter_content(chunk_size=65536):
-                total += len(chunk)
-                if total > MAX_RFI_FILE_BYTES:
-                    fh.close()
-                    tmp.unlink(missing_ok=True)
-                    raise RuntimeError("Файл перевищує ліміт розміру, перервано")
-                fh.write(chunk)
-        os.replace(tmp, dest)
-        saved.append(dest)
-    if saved:
-        meta = dest_meta_path(raw_dir, product.name)
-        meta.write_text(json.dumps(asdict(product), ensure_ascii=False, indent=2), encoding="utf-8")
-    return saved
-
-
-def dest_meta_path(raw_dir: Path, product_name: str) -> Path:
+def dest_meta_path(img_dir: Path, product_name: str) -> Path:
     if not NAME_RE.match(product_name):
         raise ValueError("Небезпечна назва продукту")
-    return raw_dir / product_name / "product.json"
+    return img_dir / product_name / "product.json"
+
+
+def fetch_measurement(session: requests.Session, tokens, product: Product,
+                      img_dir: Path, pol: str = "vv") -> Path:
+    """Завантажує ОДИН tiff поляризації у img_dir/<продукт>/. Існуючий повний файл пропускає."""
+    found = list_measurement(session, tokens.token(), product, pol)
+    if not found:
+        raise RuntimeError(f"Немає tiff для {pol}")
+    fname, size = found
+    dest = safe_image_dest(img_dir, product.name, fname)
+    if dest.exists() and size and dest.stat().st_size == size:
+        return dest
+    if size > MAX_IMAGE_BYTES:
+        raise RuntimeError("Файл більший за ліміт")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    url = _nodes_url(product, [_root_node(product), "measurement", fname]) + "/$value"
+    total = 0
+    with safe_get(session, url, token=tokens.token(), stream=True) as resp, open(tmp, "wb") as fh:
+        for chunk in resp.iter_content(chunk_size=1024 * 1024):
+            total += len(chunk)
+            if total > MAX_IMAGE_BYTES:
+                fh.close()
+                tmp.unlink(missing_ok=True)
+                raise RuntimeError("Перевищено ліміт розміру, перервано")
+            fh.write(chunk)
+    if size and total != size:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"Розмір не збігається: {total} != {size}")
+    os.replace(tmp, dest)
+    dest_meta_path(img_dir, product.name).write_text(
+        json.dumps({**asdict(product), "size_bytes": total or size}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return dest
+
+
+XML_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,200}\.xml$")
+MAX_XML_BYTES = 50 * 1024 * 1024
+
+
+def fetch_rfi_annotation(session: requests.Session, tokens, product: Product,
+                         raw_dir: Path, pol: str = "vv") -> Path | None:
+    """Вбудований звіт ESA про завади (annotation/rfi/*.xml, сотні КБ) для потрібної поляризації."""
+    if not NAME_RE.match(product.name):
+        raise ValueError("Небезпечна назва продукту")
+    marker = f"-{pol.lower()}-"
+    listing = _nodes_url(product, [_root_node(product), "annotation", "rfi"]) + "/Nodes"
+    names = [n.get("Name", "") for n in safe_get(session, listing, token=tokens.token()).json().get("result", [])]
+    names = [n for n in names if XML_RE.match(n) and marker in n.lower()]
+    if not names:
+        return None
+    dest = (raw_dir / product.name / names[0]).resolve()
+    if raw_dir.resolve() not in dest.parents:
+        raise ValueError("Спроба запису поза каталогом даних")
+    if dest.exists():
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    url = _nodes_url(product, [_root_node(product), "annotation", "rfi", names[0]]) + "/$value"
+    total = 0
+    tmp = dest.with_suffix(".part")
+    with safe_get(session, url, token=tokens.token(), stream=True) as resp, open(tmp, "wb") as fh:
+        for chunk in resp.iter_content(chunk_size=65536):
+            total += len(chunk)
+            if total > MAX_XML_BYTES:
+                fh.close()
+                tmp.unlink(missing_ok=True)
+                raise RuntimeError("XML перевищує ліміт")
+            fh.write(chunk)
+    os.replace(tmp, dest)
+    return dest

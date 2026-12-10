@@ -1,2 +1,5 @@
 requests>=2.32,<3
 defusedxml>=0.7.1,<0.8
+numpy>=2.0,<3
+tifffile>=2024.1
+pillow>=10

@@ -1,4 +1,4 @@
-"""Експорт у JSON для сайту: сцени (контур + метрики) і локації."""
+"""Експорт для сайту: точки перевірки та контури ЗАВАНТАЖЕНИХ сцен (супутник, дата, розмір)."""
 
 from __future__ import annotations
 
@@ -9,48 +9,40 @@ from pathlib import Path
 
 from .geo import parse_ring, point_in_ring
 from .locations import Location
-from .report import read_meta
-from .rfi_parser import parse_rfi_file
-
-DISCLAIMER = (
-    "Це радіозавади C-діапазону (переважно радари), виявлені в RFI-анотаціях Sentinel-1. "
-    "Це НЕ пряма карта РЕБ і не завади GNSS. Контур показує всю сцену (~250 км), "
-    "а не місце джерела. Пороги значень не відомі, порівнюй відносно контролю."
-)
 
 
-def build_dataset(raw_dir: Path, locations: list[Location]) -> dict:
+def build_scenes(img_dir: Path, points: list[Location]) -> dict:
     scenes = []
-    for product_dir in sorted(p for p in raw_dir.iterdir() if p.is_dir()):
-        meta = read_meta(product_dir)
+    dirs = sorted(p for p in img_dir.iterdir() if p.is_dir()) if img_dir.is_dir() else []
+    for d in dirs:
+        tifs = [t for t in d.glob("*.tif*") if t.suffix in (".tif", ".tiff")]  # без незавершених .part
+        meta_path = d / "product.json"
+        if not meta_path.is_file():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        size = sum(t.stat().st_size for t in tifs) or int(meta.get("size_bytes", 0))
+        if not tifs and not size:
+            continue  # ні файлу, ні запису про розмір: сцену не завантажували
         ring = parse_ring(meta.get("footprint", ""))
         if not ring:
             continue
-        pols: dict[str, dict] = {}
-        for xml_path in sorted(product_dir.glob("*.xml")):
-            try:
-                rep = parse_rfi_file(xml_path)
-            except Exception as exc:
-                print(f"Пропущено {xml_path.name}: {type(exc).__name__}")
-                continue
-            if rep.polarisation in ("VV", "VH", "HH", "HV"):
-                pols[rep.polarisation] = rep.to_dict()
-        if not pols:
-            continue
+        start = str(meta.get("start", ""))
         scenes.append(
             {
-                "id": product_dir.name,
-                "start": meta.get("start", ""),
+                "id": d.name,
+                "sat": d.name[:3],
+                "start": start,
+                "pass": "AM" if start[11:13] < "12" else "PM",
+                "size_gb": round(size / 1024**3, 2),
+                "on_disk": bool(tifs),
                 "ring": [[lat, lon] for lon, lat in ring],
-                "pol": pols,
-                "locations": [l.id for l in locations if point_in_ring(l.lon, l.lat, ring)],
+                "points": [p.id for p in points if point_in_ring(p.lon, p.lat, ring)],
             }
         )
     scenes.sort(key=lambda s: s["start"])
     return {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "disclaimer": DISCLAIMER,
-        "locations": [asdict(l) for l in locations],
+        "points": [asdict(p) for p in points],
         "scenes": scenes,
     }
 

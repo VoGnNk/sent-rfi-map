@@ -19,17 +19,17 @@ def test_url_must_be_https_and_allowlisted():
 
 
 def test_filename_validation_blocks_traversal():
-    assert download.safe_filename("rfi-s1a-iw-grd-vv.xml")
-    for bad in ("../x.xml", "a/b.xml", "a\\b.xml", "..xml", "evil.exe", "x.xml;rm", ""):
+    assert download.safe_tiff_name("s1a-iw-grd-vv-20240502t035702-001.tiff")
+    for bad in ("../x.tiff", "a/b.tiff", "a\\b.tiff", "..tiff", "evil.exe", "x.tiff;rm", "", "x.xml"):
         with pytest.raises(ValueError):
-            download.safe_filename(bad)
+            download.safe_tiff_name(bad)
 
 
-def test_dest_stays_inside_raw_dir(tmp_path: Path):
-    dest = download._safe_dest(tmp_path, "S1A_TEST.SAFE", "rfi-1.xml")
+def test_dest_stays_inside_image_dir(tmp_path: Path):
+    dest = download.safe_image_dest(tmp_path, "S1A_TEST.SAFE", "s1a-vv-001.tiff")
     assert tmp_path.resolve() in dest.parents
     with pytest.raises(ValueError):
-        download._safe_dest(tmp_path, "../escape", "rfi-1.xml")
+        download.safe_image_dest(tmp_path, "../escape", "s1a-vv-001.tiff")
 
 
 def test_filter_rejects_bad_input():

@@ -20,8 +20,6 @@ CATALOGUE_URL = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 DOWNLOAD_URL = "https://download.dataspace.copernicus.eu/odata/v1"
 
 HTTP_TIMEOUT = (10, 60)  # (connect, read), секунди
-MAX_RFI_FILE_BYTES = 50 * 1024 * 1024  # жорсткий ліміт на один XML
-MAX_PRODUCTS_PER_RUN = 50  # захист від випадкового масового завантаження
 REQUEST_PAUSE_S = 0.3  # ввічлива пауза між запитами (квота: 2000/хв)
 
 
