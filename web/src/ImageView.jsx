@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Compare from "./Compare.jsx";
+import Method from "./Method.jsx";
 import SarImage, { preload } from "./SarImage.jsx";
 import Timeline from "./Timeline.jsx";
 import { Glossary, Term, Tip } from "./terms.jsx";
@@ -18,6 +19,8 @@ export default function ImageView({ locations }) {
   const [speed, setSpeed] = useState(1);
   const [events, setEvents] = useState(null);
   const [shown, setShown] = useState(null); // id знімка, який зараз справді намальовано
+  const [mode, setMode] = useState("raw"); // raw = сирий надлишок, clean = мінус статика треку
+  const [weather, setWeather] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -55,7 +58,29 @@ export default function ImageView({ locations }) {
     return () => { alive = false; };
   }, [loc]);
 
-  const idx = loc ? indexes[loc] : null;
+  useEffect(() => {
+    setWeather(null);
+    if (!loc) return;
+    let alive = true;
+    fetch(`${import.meta.env.BASE_URL}data/weather/${loc}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => alive && setWeather(j && j.by_scene ? j.by_scene : null))
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [loc]);
+
+  const rawIdx = loc ? indexes[loc] : null;
+  // У режимі «очищений» підміняємо метрики й червоний шар; решта сторінки працює без змін.
+  const idx = useMemo(() => {
+    if (!rawIdx) return null;
+    return {
+      ...rawIdx,
+      items: rawIdx.items.map((i) =>
+        mode === "clean" && i.clean
+          ? { ...i, rawWindow: i.window, window: { ...i.window, ...i.clean }, overlay: i.overlay_clean }
+          : i),
+    };
+  }, [rawIdx, mode]);
   const n = idx ? idx.items.length : 0;
 
   // Відтворення: наступний знімок лише після того, як поточний намальовано, і з паузою вибраної довжини.
@@ -86,9 +111,13 @@ export default function ImageView({ locations }) {
   }
 
   const item = idx.items[sel];
-  const lv = level(item.window.mean_excess);
+  // Рівні («спокійно» тощо) відкалібровані під сирий надлишок, для очищеного їх не показуємо.
+  const lvl = (v) => (mode === "clean" ? { name: "очищене", cls: "na" } : level(v));
+  const lv = lvl(item.window.mean_excess);
   const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
   const DB = <Term k="db">дБ</Term>;
+  const wx = weather ? weather[item.id] : null;
+  const cleaned = mode === "clean" && item.rawWindow;
 
   return (
     <div className="imgview">
@@ -113,9 +142,9 @@ export default function ImageView({ locations }) {
           {idx.items.map((it, i) => {
             const d = day(it);
             return (
-              <button key={it.id} className={`${i === sel ? "on" : ""} ${level(it.window.mean_excess).cls}`}
+              <button key={it.id} className={`${i === sel ? "on" : ""} ${lvl(it.window.mean_excess).cls}`}
                       onClick={() => { setPlaying(false); setSel(i); }}
-                      title={`${d} ${it.sat}: перевищення ${fmt(it.window.mean_excess)} дБ (${level(it.window.mean_excess).name})`}>
+                      title={`${d} ${it.sat}: перевищення ${fmt(it.window.mean_excess)} дБ (${lvl(it.window.mean_excess).name})`}>
                 <b>{d.slice(5)}</b>
                 <small>{d.slice(0, 4)} {it.sat}</small>
               </button>
@@ -124,6 +153,14 @@ export default function ImageView({ locations }) {
         </div>
 
         <h2>Шар</h2>
+        <label>
+          <input type="radio" name="mode" checked={mode === "raw"} onChange={() => setMode("raw")} />{" "}
+          <Tip text="Сирий надлишок шумового дна, як він є. Включає і звичайні для місця ефекти (море, суша, геометрія треку).">Сирий</Tip>
+        </label>
+        <label>
+          <input type="radio" name="mode" checked={mode === "clean"} onChange={() => setMode("clean")} />{" "}
+          <Tip text="Сирий надлишок мінус звичайне для цього місця й треку (статика). Лишається те, що змінилось саме в цей день. Постійні джерела теж зникають.">Очищений</Tip>
+        </label>
         <label>
           <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />{" "}
           <Tip text="Червоний шар на знімку: де «шумове дно» радара вище за спокійний рівень. Чим червоніше й щільніше, тим сильніше перевищення.">
@@ -163,6 +200,7 @@ export default function ImageView({ locations }) {
         <div className="nowdate">
           <b>{item.start.slice(0, 16).replace("T", " ")} UTC</b> · {item.sat} · {item.pass === "AM" ? "ранковий прохід" : "вечірній прохід"} ·{" "}
           <span className={`lv ${lv.cls}`}>{lv.name}: {fmt(item.window.mean_excess)} дБ</span> · знімок {sel + 1} із {n}
+          {wx && <> · <Term k="wind">вітер {fmt(wx.wind)} м/с, опади {fmt(wx.rain3h)} мм</Term></>}
         </div>
 
         <Timeline items={idx.items} events={events} sel={sel}
@@ -177,7 +215,11 @@ export default function ImageView({ locations }) {
             </li>
             <li>
               Середнє <Term k="excess">перевищення</Term> <Term k="floor">шумового дна</Term> у вікні:{" "}
-              <b>{fmt(item.window.mean_excess)} {DB}</b>, максимум <b>{fmt(item.window.max_excess)} {DB}</b>.{" "}
+              <b>{fmt(item.window.mean_excess)} {DB}</b>, максимум <b>{fmt(item.window.max_excess)} {DB}</b>
+              {cleaned && (
+                <> (<Term k="clean">очищене</Term>: сире було <b>{fmt(item.rawWindow.mean_excess)} {DB}</b>, мінус <Term k="static">статика</Term>{" "}
+                <b>{fmt(item.window.static_mean)} {DB}</b>)</>
+              )}.{" "}
               <Term k="frac">Частка вікна</Term> понад 3 {DB}: <b>{pct(item.window.frac3)}</b>, понад 6 {DB}:{" "}
               <b>{pct(item.window.frac6)}</b>.
             </li>
@@ -185,6 +227,11 @@ export default function ImageView({ locations }) {
               Уся <Term k="scene">сцена</Term>: середнє <b>{fmt(item.scene.mean_excess)} {DB}</b>, понад 3 {DB}:{" "}
               <b>{pct(item.scene.frac3)}</b>.
             </li>
+            {wx && (
+              <li>
+                <Term k="wind">Погода</Term> у момент зйомки: вітер <b>{fmt(wx.wind)} м/с</b>, опади за 3 години <b>{fmt(wx.rain3h)} мм</b>.
+              </li>
+            )}
             {esa && (
               <li>
                 Власний <Term k="esa">звіт Sentinel-1 про завади (ESA)</Term>: виявлено у <b>{esa.n_detected}</b> із {esa.n_noise}{" "}
@@ -198,11 +245,19 @@ export default function ImageView({ locations }) {
 
         <section className="card verdictcard">
           <div className="cardhead"><h2>Висновок щодо цього знімка</h2></div>
-          {verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)}
+          {mode === "clean" ? (
+            <p>
+              Для очищеного шару словесних висновків нема: рівні («спокійно», «помірно» тощо) відкалібровані під сирий надлишок. Дивись число
+              і порівняння з іншими датами на графіку. Щоб побачити висновок, перемкни шар на «Сирий».
+            </p>
+          ) : (
+            verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)
+          )}
           <p className="note">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
         </section>
 
         <Compare idx={idx} sel={sel} overlay={overlay} opacity={opacity} onPick={(k) => { setPlaying(false); setSel(k); }} />
+        <Method items={idx.items} />
       </main>
     </div>
   );

@@ -219,10 +219,18 @@ def cmd_fetch_events(args: argparse.Namespace) -> int:
 
     loc = _one_location(args.location)
     session = new_session()
+    out = project_root() / "web" / "public" / "data" / "events"
+    prev = out / f"{loc.id}.json"
     result: dict = {"location": loc.id, "start": args.start.isoformat(), "end": args.end.isoformat(),
                     "firms_radius_km": args.firms_km, "acled_radius_km": args.acled_km,
                     "firms_source": "VIIRS NOAA-20 (SP+NRT), без низької впевненості", "firms_daily": [],
                     "acled": [], "acled_note": ""}
+    if prev.is_file():  # джерела, яких не просили, лишаємо з попереднього запису
+        old = json.loads(prev.read_text(encoding="utf-8"))
+        for k in ("firms_daily",) if "firms" not in args.sources else ():
+            result[k] = old.get(k, [])
+        if "acled" not in args.sources:
+            result["acled"], result["acled_note"] = old.get("acled", []), old.get("acled_note", "")
     if "firms" in args.sources:
         rows = events.fetch_firms(session, loc.lat, loc.lon, args.start, args.end, args.firms_km)
         result["firms_daily"] = events.firms_daily(rows)
@@ -231,10 +239,82 @@ def cmd_fetch_events(args: argparse.Namespace) -> int:
         result["acled"] = events.fetch_acled(session, loc.lat, loc.lon, args.start, args.end, args.acled_km)
         result["acled_note"] = "Безкоштовний акаунт ACLED бачить лише події старше 12 місяців."
         print(f"ACLED: подій {len(result['acled'])}")
-    out = project_root() / "web" / "public" / "data" / "events"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{loc.id}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Записано -> {out / (loc.id + '.json')}")
+    return 0
+
+
+def cmd_fetch_firms_all(args: argparse.Namespace) -> int:
+    """FIRMS для ВСІХ точок одним великим запитом по території (економить квоту), потім розкладає за точками."""
+    import json
+
+    from . import events
+    from .config import project_root
+    from .locations import load_locations
+
+    locs = load_locations()
+    pad = args.firms_km / 111.0 + 0.1
+    area = (min(l.lon for l in locs) - pad, min(l.lat for l in locs) - pad,
+            max(l.lon for l in locs) + pad, max(l.lat for l in locs) + pad)
+    print(f"Територія {area}; період {args.start}..{args.end}", flush=True)
+    rows = events.fetch_firms_area(new_session(), area, args.start, args.end)
+    print(f"Усього детекцій на території: {len(rows)}", flush=True)
+    out = project_root() / "web" / "public" / "data" / "events"
+    out.mkdir(parents=True, exist_ok=True)
+    for loc in locs:
+        mine = [r for r in rows if events.haversine_km(loc.lat, loc.lon, r["lat"], r["lon"]) <= args.firms_km]
+        path = out / f"{loc.id}.json"
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {
+            "location": loc.id, "acled": [], "acled_note": "", "acled_radius_km": 60.0}
+        data.update({"start": args.start.isoformat(), "end": args.end.isoformat(), "firms_radius_km": args.firms_km,
+                     "firms_source": "VIIRS NOAA-20 (SP+NRT), без низької впевненості",
+                     "firms_daily": events.firms_daily(mine)})
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"  {loc.id:20s} детекцій {len(mine):5d}, днів {len(data['firms_daily'])}", flush=True)
+    return 0
+
+
+def cmd_clean_overlays(_: argparse.Namespace) -> int:
+    """Очищений шар: віднімає звичайний для місця і треку надлишок; додає clean/overlay_clean у кеш і index.json."""
+    from . import clean
+
+    return clean.clean_all(log=lambda m: print(m, flush=True))
+
+
+def cmd_fetch_weather(_: argparse.Namespace) -> int:
+    """Погода (вітер, опади) у момент кожного знімка -> web/public/data/weather/<точка>.json."""
+    import json
+    from datetime import datetime, timedelta
+
+    from . import events
+    from .config import project_root
+    from .locations import load_locations
+
+    root = project_root() / "web" / "public" / "data"
+    out = root / "weather"
+    out.mkdir(parents=True, exist_ok=True)
+    session = new_session()
+    last_ok = date.today() - timedelta(days=7)  # архів ERA5 відстає на кілька днів
+    for loc in load_locations():
+        idx = root / "images" / loc.id / "index.json"
+        if not idx.is_file():
+            continue
+        items = json.loads(idx.read_text(encoding="utf-8"))["items"]
+        days = [datetime.fromisoformat(i["start"].replace("Z", "+00:00")).date() for i in items]
+        wx = events.fetch_weather(session, loc.lat, loc.lon, min(days), min(max(days), last_ok))
+        times = {t: k for k, t in enumerate(wx["time"])}
+        by_scene = {}
+        for it in items:
+            t = datetime.fromisoformat(it["start"].replace("Z", "+00:00"))
+            k = times.get(t.strftime("%Y-%m-%dT%H:00"))
+            if k is None or wx["wind"][k] is None:
+                continue
+            rain3 = sum(x or 0 for x in wx["rain"][max(0, k - 2):k + 1])
+            by_scene[it["id"]] = {"wind": round(wx["wind"][k], 1), "rain3h": round(rain3, 1)}
+        (out / f"{loc.id}.json").write_text(json.dumps({"source": "ERA5 через Open-Meteo", "by_scene": by_scene},
+                                                       ensure_ascii=False), encoding="utf-8")
+        print(f"{loc.id:20s} знімків із погодою {len(by_scene)} з {len(items)}", flush=True)
     return 0
 
 
@@ -349,6 +429,18 @@ def main(argv: list[str] | None = None) -> int:
     fe.add_argument("--firms-km", type=float, default=25.0)
     fe.add_argument("--acled-km", type=float, default=60.0)
     fe.set_defaults(func=cmd_fetch_events)
+
+    fa = sub.add_parser("fetch-firms-all", help="FIRMS для всіх точок одним запитом по території")
+    fa.add_argument("--start", type=date.fromisoformat, required=True)
+    fa.add_argument("--end", type=date.fromisoformat, required=True, help="виключно")
+    fa.add_argument("--firms-km", type=float, default=25.0)
+    fa.set_defaults(func=cmd_fetch_firms_all)
+
+    co = sub.add_parser("clean-overlays", help="очищений шар (мінус статика треку) для всіх знімків")
+    co.set_defaults(func=cmd_clean_overlays)
+
+    fw = sub.add_parser("fetch-weather", help="вітер і опади в момент кожного знімка (Open-Meteo/ERA5, без ключа)")
+    fw.set_defaults(func=cmd_fetch_weather)
 
     ex = sub.add_parser("export", help="точки і контури завантажених сцен (web/public/data/scenes.json)")
     ex.add_argument("--out", help="інший шлях (лише всередині проєкту)")

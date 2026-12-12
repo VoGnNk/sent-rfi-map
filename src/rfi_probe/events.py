@@ -19,7 +19,7 @@ import requests
 
 from .config import HTTP_TIMEOUT, load_env_file, project_root
 
-EVENT_HOSTS = frozenset({"firms.modaps.eosdis.nasa.gov", "acleddata.com"})
+EVENT_HOSTS = frozenset({"firms.modaps.eosdis.nasa.gov", "acleddata.com", "archive-api.open-meteo.com"})
 FIRMS_BASE = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
 ACLED_TOKEN_URL = "https://acleddata.com/oauth/token"
 ACLED_READ_URL = "https://acleddata.com/api/acled/read"
@@ -63,15 +63,15 @@ def _env(name: str) -> str:
     return v
 
 
-def fetch_firms(session: requests.Session, lat: float, lon: float, start: date, end: date,
-                radius_km: float = 25.0, sources=FIRMS_SOURCES) -> list[dict]:
-    """Піксельні детекції VIIRS у радіусі radius_km, за [start, end). Повертає сирі записи."""
+def fetch_firms_area(session: requests.Session, area: tuple[float, float, float, float], start: date, end: date,
+                     sources=FIRMS_SOURCES) -> list[dict]:
+    """Усі піксельні детекції VIIRS у прямокутнику (west, south, east, north) за [start, end).
+    Один великий запит коштує лише вдвічі більше квоти за малий, тому для багатьох точок це набагато дешевше."""
     key = _env("FIRMS_MAP_KEY")
     if not KEY_RE.match(key):
         raise SystemExit("FIRMS_MAP_KEY має дивний формат")
-    dlat = radius_km / 111.0
-    dlon = radius_km / (111.0 * math.cos(math.radians(lat)))
-    area = f"{lon - dlon:.4f},{lat - dlat:.4f},{lon + dlon:.4f},{lat + dlat:.4f}"
+    w, s_, e, n = area
+    area_s = f"{w:.4f},{s_:.4f},{e:.4f},{n:.4f}"
     avail = {}
     for line in _get(session, f"https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv/{key}/ALL").text.splitlines()[1:]:
         parts = line.split(",")
@@ -87,33 +87,50 @@ def fetch_firms(session: requests.Session, lat: float, lon: float, start: date, 
             raise ValueError("Недопустиме ім'я джерела")
         if src not in avail:
             continue
-        # Кожне джерело покриває свій діапазон; запит поза ним дає HTTP 400.
-        lo, hi = avail[src]
+        lo, hi = avail[src]  # запит поза діапазоном джерела дає HTTP 400
         d = max(start, lo)
         stop = min(end, hi + timedelta(days=1))
         while d < stop:
             days = min(MAX_DAYS_PER_CALL, (stop - d).days)
-            url = f"{FIRMS_BASE}/{key}/{src}/{area}/{days}/{d.isoformat()}"
-            text = _get(session, url).text
+            text = _get(session, f"{FIRMS_BASE}/{key}/{src}/{area_s}/{days}/{d.isoformat()}").text
             for row in csv.DictReader(io.StringIO(text)):
                 try:
-                    rlat, rlon = float(row["latitude"]), float(row["longitude"])
                     rec = {
-                        "date": row["acq_date"], "time": row["acq_time"], "lat": rlat, "lon": rlon,
-                        "frp": float(row.get("frp") or 0), "conf": row.get("confidence", ""),
-                        "daynight": row.get("daynight", ""), "src": src,
+                        "date": row["acq_date"], "time": row["acq_time"], "lat": float(row["latitude"]),
+                        "lon": float(row["longitude"]), "frp": float(row.get("frp") or 0),
+                        "conf": row.get("confidence", ""), "daynight": row.get("daynight", ""), "src": src,
                     }
                 except (KeyError, ValueError):
-                    continue  # відповідь-помилка або зіпсований рядок
-                if haversine_km(lat, lon, rlat, rlon) > radius_km:
                     continue
-                k = (rec["date"], rec["time"], round(rlat, 4), round(rlon, 4))
+                k = (rec["date"], rec["time"], round(rec["lat"], 4), round(rec["lon"], 4))
                 if k not in seen:
                     seen.add(k)
                     out.append(rec)
             d += timedelta(days=days)
     out.sort(key=lambda r: (r["date"], r["time"]))
     return out
+
+
+def fetch_firms(session: requests.Session, lat: float, lon: float, start: date, end: date,
+                radius_km: float = 25.0, sources=FIRMS_SOURCES) -> list[dict]:
+    """Детекції VIIRS у радіусі radius_km навколо однієї точки."""
+    dlat = radius_km / 111.0
+    dlon = radius_km / (111.0 * math.cos(math.radians(lat)))
+    rows = fetch_firms_area(session, (lon - dlon, lat - dlat, lon + dlon, lat + dlat), start, end, sources)
+    return [r for r in rows if haversine_km(lat, lon, r["lat"], r["lon"]) <= radius_km]
+
+
+WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"
+
+
+def fetch_weather(session: requests.Session, lat: float, lon: float, start: date, end: date) -> dict[str, list[float]]:
+    """Погодинний вітер на 10 м (м/с) і опади (мм) за реаналізом ERA5 через Open-Meteo (без ключа).
+    Повертає {"time": [...ISO UTC...], "wind": [...], "rain": [...]}. Передаємо лише координати публічної точки."""
+    params = {"latitude": f"{lat:.3f}", "longitude": f"{lon:.3f}", "start_date": start.isoformat(),
+              "end_date": end.isoformat(), "hourly": "wind_speed_10m,precipitation", "wind_speed_unit": "ms",
+              "timezone": "UTC"}
+    h = _get(session, WEATHER_URL, params=params).json().get("hourly", {})
+    return {"time": h.get("time", []), "wind": h.get("wind_speed_10m", []), "rain": h.get("precipitation", [])}
 
 
 def firms_daily(rows: list[dict]) -> list[dict]:
