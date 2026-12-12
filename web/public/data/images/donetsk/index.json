@@ -1,0 +1,2204 @@
+{
+ "location": "donetsk",
+ "name": "Донецьк",
+ "lat": 48.0159,
+ "lon": 37.8029,
+ "half_km": 20.0,
+ "method": "noise-floor excess (dB), rows/8, 24 range blocks",
+ "event": null,
+ "items": [
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250111T033952_20250111T034017_057391_07106A_48CF.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-01-11T03:39:52.847987Z",
+   "image": "20250111T033952_S1A.png",
+   "overlay": "20250111T033952_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47751,
+    "mean_excess": 0.701583943539534,
+    "max_excess": 4.291715981812288,
+    "frac3": 0.010010261565202823,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7663716808414709,
+    "max_excess": 4.291715981812288,
+    "frac3": 0.024825174825174826,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 45.8309,
+    "max_psd": 114.1059,
+    "n_burst": 30,
+    "ratio_median": 8.3085,
+    "ratio_max": 10.5206,
+    "det_fraction": 0.2
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250123T033951_20250123T034016_057566_07175D_F3CA.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-01-23T03:39:51.949403Z",
+   "image": "20250123T033951_S1A.png",
+   "overlay": "20250123T033951_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.5696501674083039,
+    "max_excess": 6.721751575013293,
+    "frac3": 0.00862845295189428,
+    "frac6": 0.00035602839850049214
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9194448052903306,
+    "max_excess": 6.721751575013293,
+    "frac3": 0.07517482517482517,
+    "frac6": 0.005944055944055944
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 287.6135,
+    "max_psd": 310.793,
+    "n_burst": 30,
+    "ratio_median": 6.1625,
+    "ratio_max": 7.5496,
+    "det_fraction": 0.2
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250204T033951_20250204T034016_057741_071E47_05F5.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-02-04T03:39:51.350677Z",
+   "image": "20250204T033951_S1A.png",
+   "overlay": "20250204T033951_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.5714994078306267,
+    "max_excess": 5.201807384533936,
+    "frac3": 0.00856562441098243,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7584480875304725,
+    "max_excess": 4.696337060700884,
+    "frac3": 0.0486013986013986,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 2,
+    "max_kl": 319968.0,
+    "max_fisher_z": 32.1484,
+    "max_psd": 124.1373,
+    "n_burst": 30,
+    "ratio_median": 7.0743,
+    "ratio_max": 8.304,
+    "det_fraction": 0.0571
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250216T033950_20250216T034015_057916_072551_ED5D.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-02-16T03:39:50.815158Z",
+   "image": "20250216T033950_S1A.png",
+   "overlay": "20250216T033950_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47750,
+    "mean_excess": 0.6159756266716552,
+    "max_excess": 8.2021550632196,
+    "frac3": 0.01275392670157068,
+    "frac6": 0.002973821989528796
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9575992534148837,
+    "max_excess": 5.945825714118946,
+    "frac3": 0.07482517482517483,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 2,
+    "max_kl": 319968.0,
+    "max_fisher_z": 179.4216,
+    "max_psd": 190.9913,
+    "n_burst": 30,
+    "ratio_median": 5.8513,
+    "ratio_max": 7.2386,
+    "det_fraction": 0.0571
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250228T033950_20250228T034015_058091_072C73_AB17.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-02-28T03:39:50.651128Z",
+   "image": "20250228T033950_S1A.png",
+   "overlay": "20250228T033950_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47750,
+    "mean_excess": 0.6812663050809502,
+    "max_excess": 7.982054670250655,
+    "frac3": 0.013968586387434555,
+    "frac6": 0.0021361256544502618
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.1087787074894,
+    "max_excess": 6.262034555479026,
+    "frac3": 0.06923076923076923,
+    "frac6": 0.0017482517482517483
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 10,
+    "max_kl": 319968.0,
+    "max_fisher_z": 411.4818,
+    "max_psd": 783.7451,
+    "n_burst": 30,
+    "ratio_median": 5.3616,
+    "ratio_max": 7.0607,
+    "det_fraction": 0.2857
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250312T033950_20250312T034015_058266_07338A_0477.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-03-12T03:39:50.763844Z",
+   "image": "20250312T033950_S1A.png",
+   "overlay": "20250312T033950_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47750,
+    "mean_excess": 0.7821219625811785,
+    "max_excess": 9.188825051775225,
+    "frac3": 0.03346596858638744,
+    "frac6": 0.004188481675392671
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.1418157021107707,
+    "max_excess": 7.527711566021203,
+    "frac3": 0.11468531468531469,
+    "frac6": 0.012937062937062937
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 7,
+    "max_kl": 309969.0,
+    "max_fisher_z": 61.4692,
+    "max_psd": 176.8822,
+    "n_burst": 30,
+    "ratio_median": 6.0105,
+    "ratio_max": 8.2326,
+    "det_fraction": 0.2
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250330T033829_20250330T033854_001665_002BC7_0EC0.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-03-30T03:38:29.030000Z",
+   "image": "20250330T033829_S1C.png",
+   "overlay": "20250330T033829_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.77,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6864812426426871,
+    "max_excess": 5.988854246548506,
+    "frac3": 0.013762868609317745,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.6379165437016265,
+    "max_excess": 3.317956310150521,
+    "frac3": 0.0007005253940455342,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "None",
+    "n_noise": 18,
+    "n_detected": 3,
+    "max_kl": 289971.0,
+    "max_fisher_z": 52.1751,
+    "max_psd": 116.2487,
+    "n_burst": 33,
+    "ratio_median": 12.2369,
+    "ratio_max": 19.7255,
+    "det_fraction": 0.1667
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250411T033829_20250411T033854_001840_0036F0_5288.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-04-11T03:38:29.465000Z",
+   "image": "20250411T033829_S1C.png",
+   "overlay": "20250411T033829_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6612138104516767,
+    "max_excess": 5.418619990031971,
+    "frac3": 0.014548071889722562,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.9736770173365197,
+    "max_excess": 5.090189062002985,
+    "frac3": 0.0819614711033275,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "None",
+    "n_noise": 18,
+    "n_detected": 3,
+    "max_kl": 319968.0,
+    "max_fisher_z": 51.2207,
+    "max_psd": 249.7021,
+    "n_burst": 33,
+    "ratio_median": 9.25,
+    "ratio_max": 13.3246,
+    "det_fraction": 0.1667
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250423T033829_20250423T033854_002015_004198_1333.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-04-23T03:38:29.989000Z",
+   "image": "20250423T033829_S1C.png",
+   "overlay": "20250423T033829_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6860986039114044,
+    "max_excess": 7.759151904517957,
+    "frac3": 0.02157127900889897,
+    "frac6": 0.0016794625719769674
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.1057486544323056,
+    "max_excess": 6.229251812607409,
+    "frac3": 0.07657342657342657,
+    "frac6": 0.0006993006993006993
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "None",
+    "n_noise": 18,
+    "n_detected": 6,
+    "max_kl": 319968.0,
+    "max_fisher_z": 466.4648,
+    "max_psd": 978.3488,
+    "n_burst": 33,
+    "ratio_median": 8.1954,
+    "ratio_max": 13.1439,
+    "det_fraction": 0.3333
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250511T033951_20250511T034016_059141_075681_F2C4.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-05-11T03:39:51.524266Z",
+   "image": "20250511T033951_S1A.png",
+   "overlay": "20250511T033951_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.56,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.6476940040940795,
+    "max_excess": 7.166527411080786,
+    "frac3": 0.01407359316425475,
+    "frac6": 0.0014869421349138201
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9578565844614193,
+    "max_excess": 6.247565536674394,
+    "frac3": 0.04965034965034965,
+    "frac6": 0.0006993006993006993
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 13,
+    "max_kl": 319968.0,
+    "max_fisher_z": 315.3688,
+    "max_psd": 278.5853,
+    "n_burst": 30,
+    "ratio_median": 6.0419,
+    "ratio_max": 8.1711,
+    "det_fraction": 0.3714
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250523T033950_20250523T034015_059316_075C92_142B.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-05-23T03:39:50.923886Z",
+   "image": "20250523T033950_S1A.png",
+   "overlay": "20250523T033950_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47750,
+    "mean_excess": 0.6834498109876884,
+    "max_excess": 6.624082249787065,
+    "frac3": 0.01824083769633508,
+    "frac6": 0.000418848167539267
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.003369714591388,
+    "max_excess": 6.624082249787065,
+    "frac3": 0.08251748251748252,
+    "frac6": 0.004545454545454545
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 8,
+    "max_kl": 319968.0,
+    "max_fisher_z": 48.6225,
+    "max_psd": 171.9566,
+    "n_burst": 30,
+    "ratio_median": 6.5209,
+    "ratio_max": 8.016,
+    "det_fraction": 0.2286
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250604T033950_20250604T034015_059491_0762A2_E7ED.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-06-04T03:39:50.353963Z",
+   "image": "20250604T033950_S1A.png",
+   "overlay": "20250604T033950_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.6239409967505489,
+    "max_excess": 6.171703420990077,
+    "frac3": 0.012900793733900186,
+    "frac6": 6.282854091185155e-05
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.0088438900259402,
+    "max_excess": 6.171703420990077,
+    "frac3": 0.08461538461538462,
+    "frac6": 0.001048951048951049
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 8,
+    "max_kl": 309969.0,
+    "max_fisher_z": 544.1105,
+    "max_psd": 1085.208,
+    "n_burst": 30,
+    "ratio_median": 6.5734,
+    "ratio_max": 7.9481,
+    "det_fraction": 0.2286
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250622T033834_20250622T033859_002890_005E9F_0BC2.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-06-22T03:38:34.615000Z",
+   "image": "20250622T033834_S1C.png",
+   "overlay": "20250622T033834_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7790765763265338,
+    "max_excess": 6.818216243513859,
+    "frac3": 0.02261821671610539,
+    "frac6": 0.00037079043796894086
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.168434885114567,
+    "max_excess": 6.328076878556885,
+    "frac3": 0.12539404553415062,
+    "frac6": 0.0028021015761821367
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 337.0037,
+    "max_psd": 1623.115,
+    "n_burst": 33,
+    "ratio_median": 9.3806,
+    "ratio_max": 11.509,
+    "det_fraction": 0.3889
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250704T033835_20250704T033900_003065_0063AB_31A1.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-07-04T03:38:35.176000Z",
+   "image": "20250704T033835_S1C.png",
+   "overlay": "20250704T033835_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.8457879060516942,
+    "max_excess": 8.49653202712856,
+    "frac3": 0.02421043447914849,
+    "frac6": 0.003162624323852731
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.1189926877287506,
+    "max_excess": 6.750725232432657,
+    "frac3": 0.10577933450087566,
+    "frac6": 0.006304728546409807
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 6,
+    "max_kl": 319968.0,
+    "max_fisher_z": 310.6164,
+    "max_psd": 655.5917,
+    "n_burst": 33,
+    "ratio_median": 10.1119,
+    "ratio_max": 16.9912,
+    "det_fraction": 0.3333
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250716T033835_20250716T033900_003240_0068B5_BB9B.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-07-16T03:38:35.987000Z",
+   "image": "20250716T033835_S1C.png",
+   "overlay": "20250716T033835_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.8787203263763582,
+    "max_excess": 8.055612705803352,
+    "frac3": 0.042270109928459254,
+    "frac6": 0.0023556098412144478
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.1663946262067555,
+    "max_excess": 7.085776538142568,
+    "frac3": 0.12399299474605954,
+    "frac6": 0.009106830122591943
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 455.2405,
+    "max_psd": 3041.242,
+    "n_burst": 33,
+    "ratio_median": 9.7782,
+    "ratio_max": 15.9562,
+    "det_fraction": 0.3889
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250803T033947_20250803T034012_060366_0780C3_5260.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-08-03T03:39:47.756087Z",
+   "image": "20250803T033947_S1A.png",
+   "overlay": "20250803T033947_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.8145890590767862,
+    "max_excess": 6.690081835441127,
+    "frac3": 0.03086975643468973,
+    "frac6": 6.282854091185155e-05
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8010581038064031,
+    "max_excess": 4.33831477874169,
+    "frac3": 0.022727272727272728,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 14,
+    "max_kl": 319968.0,
+    "max_fisher_z": 240.9724,
+    "max_psd": 259.1152,
+    "n_burst": 30,
+    "ratio_median": 8.1622,
+    "ratio_max": 9.6708,
+    "det_fraction": 0.4
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250815T033947_20250815T034012_060541_07876E_5635.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-08-15T03:39:47.700942Z",
+   "image": "20250815T033947_S1A.png",
+   "overlay": "20250815T033947_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.8594415419396176,
+    "max_excess": 7.713250017419234,
+    "frac3": 0.03296473150707883,
+    "frac6": 0.002324704699673285
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.2035462948863849,
+    "max_excess": 7.040461585967222,
+    "frac3": 0.11118881118881119,
+    "frac6": 0.00909090909090909
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 12,
+    "max_kl": 319968.0,
+    "max_fisher_z": 74.6856,
+    "max_psd": 219.2578,
+    "n_burst": 30,
+    "ratio_median": 6.3814,
+    "ratio_max": 8.4509,
+    "det_fraction": 0.3429
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20250827T033947_20250827T034012_060716_078E53_79F1.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-08-27T03:39:47.872575Z",
+   "image": "20250827T033947_S1A.png",
+   "overlay": "20250827T033947_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.7973017320268112,
+    "max_excess": 11.176191989532086,
+    "frac3": 0.029927955097595712,
+    "frac6": 0.004419033257937505
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.1185129492412615,
+    "max_excess": 6.756290423414313,
+    "frac3": 0.10804195804195804,
+    "frac6": 0.006993006993006993
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 21,
+    "max_kl": 319968.0,
+    "max_fisher_z": 531.1324,
+    "max_psd": 3461.367,
+    "n_burst": 30,
+    "ratio_median": 5.8827,
+    "ratio_max": 8.1846,
+    "det_fraction": 0.6
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250914T033838_20250914T033903_004115_0082D5_518A.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-09-14T03:38:38.741000Z",
+   "image": "20250914T033838_S1C.png",
+   "overlay": "20250914T033838_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7228363549837148,
+    "max_excess": 7.6513976410717035,
+    "frac3": 0.024581224917117433,
+    "frac6": 0.0012868609317745593
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.1392260375545973,
+    "max_excess": 7.6513976410717035,
+    "frac3": 0.12189141856392294,
+    "frac6": 0.018914185639229423
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 5,
+    "max_kl": 319968.0,
+    "max_fisher_z": 373.2242,
+    "max_psd": 1025.153,
+    "n_burst": 33,
+    "ratio_median": 8.0834,
+    "ratio_max": 10.5853,
+    "det_fraction": 0.2778
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20250926T033838_20250926T033903_004290_00881F_867E.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-09-26T03:38:38.843000Z",
+   "image": "20250926T033838_S1C.png",
+   "overlay": "20250926T033838_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6686940184167274,
+    "max_excess": 7.376404460542069,
+    "frac3": 0.019979061245855873,
+    "frac6": 0.001221427325074158
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.052108778069085,
+    "max_excess": 7.376404460542069,
+    "frac3": 0.11628721541155868,
+    "frac6": 0.019614711033274956
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 6,
+    "max_kl": 319968.0,
+    "max_fisher_z": 129.8394,
+    "max_psd": 170.495,
+    "n_burst": 33,
+    "ratio_median": 7.6384,
+    "ratio_max": 10.7102,
+    "det_fraction": 0.3333
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20251008T033839_20251008T033904_004465_008D75_00CB.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-10-08T03:38:39.489000Z",
+   "image": "20251008T033839_S1C.png",
+   "overlay": "20251008T033839_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.8,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7467257658074312,
+    "max_excess": 7.216354416088251,
+    "frac3": 0.024123189670214623,
+    "frac6": 0.0005452800558366777
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.236273421903242,
+    "max_excess": 5.845909546068064,
+    "frac3": 0.14500875656742557,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 190.4241,
+    "max_psd": 346.9748,
+    "n_burst": 33,
+    "ratio_median": 8.5933,
+    "ratio_max": 12.8841,
+    "det_fraction": 0.3889
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251026T033948_20251026T034013_061591_07B16B_5063.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-10-26T03:39:48.513945Z",
+   "image": "20251026T033948_S1A.png",
+   "overlay": "20251026T033948_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.7480076021626769,
+    "max_excess": 10.733407046762174,
+    "frac3": 0.017445391526524117,
+    "frac6": 0.005235711742654296
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8700459439802392,
+    "max_excess": 4.33699515901489,
+    "frac3": 0.043356643356643354,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 12,
+    "max_kl": 319968.0,
+    "max_fisher_z": 1605.86,
+    "max_psd": 3814.636,
+    "n_burst": 30,
+    "ratio_median": 7.8365,
+    "ratio_max": 11.8878,
+    "det_fraction": 0.3429
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251107T033948_20251107T034013_061766_07B84D_72D8.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-11-07T03:39:48.025098Z",
+   "image": "20251107T033948_S1A.png",
+   "overlay": "20251107T033948_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.7193048260233648,
+    "max_excess": 10.164351875013558,
+    "frac3": 0.02640948311971182,
+    "frac6": 0.0033299824076401105
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8594642129982178,
+    "max_excess": 4.3710100884729854,
+    "frac3": 0.039160839160839164,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 13,
+    "max_kl": 319968.0,
+    "max_fisher_z": 1323.117,
+    "max_psd": 10100.84,
+    "n_burst": 30,
+    "ratio_median": 7.3213,
+    "ratio_max": 9.9343,
+    "det_fraction": 0.3714
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251119T033947_20251119T034012_061941_07BF1A_1C44.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2025-11-19T03:39:47.683094Z",
+   "image": "20251119T033947_S1A.png",
+   "overlay": "20251119T033947_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.6312110951765693,
+    "max_excess": 11.909151837207276,
+    "frac3": 0.015434878217344865,
+    "frac6": 0.004963454732036273
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7434111853034063,
+    "max_excess": 4.21161864234098,
+    "frac3": 0.014335664335664336,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 18,
+    "max_kl": 319968.0,
+    "max_fisher_z": 1217.922,
+    "max_psd": 1428.261,
+    "n_burst": 30,
+    "ratio_median": 7.4595,
+    "ratio_max": 9.8183,
+    "det_fraction": 0.5143
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20251207T033837_20251207T033902_005340_00A9D1_E612.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-12-07T03:38:37.402000Z",
+   "image": "20251207T033837_S1C.png",
+   "overlay": "20251207T033837_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6368529154058438,
+    "max_excess": 5.167433641155071,
+    "frac3": 0.007437619961612284,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8175315014880231,
+    "max_excess": 4.478735391518057,
+    "frac3": 0.03776223776223776,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 4,
+    "max_kl": 319968.0,
+    "max_fisher_z": 357.7045,
+    "max_psd": 426.9975,
+    "n_burst": 33,
+    "ratio_median": 10.8085,
+    "ratio_max": 14.554,
+    "det_fraction": 0.2222
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20251219T033836_20251219T033901_005515_00AFCA_88CE.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-12-19T03:38:36.883000Z",
+   "image": "20251219T033836_S1C.png",
+   "overlay": "20251219T033836_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6099341739452714,
+    "max_excess": 7.614579192785499,
+    "frac3": 0.009575117780492061,
+    "frac6": 0.0006543360670040133
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.728532060398146,
+    "max_excess": 4.469741598464736,
+    "frac3": 0.02972027972027972,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 11,
+    "max_kl": 319968.0,
+    "max_fisher_z": 420.6984,
+    "max_psd": 443.7641,
+    "n_burst": 33,
+    "ratio_median": 11.3616,
+    "ratio_max": 16.419,
+    "det_fraction": 0.6111
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20251231T033836_20251231T033901_005690_00B5D9_8D44.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2025-12-31T03:38:36.139000Z",
+   "image": "20251231T033836_S1C.png",
+   "overlay": "20251231T033836_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.5372760592307563,
+    "max_excess": 5.30743900035602,
+    "frac3": 0.0046675972779619615,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.8229364429044493,
+    "max_excess": 5.30743900035602,
+    "frac3": 0.05569176882661996,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 8,
+    "max_kl": 319968.0,
+    "max_fisher_z": 1220.697,
+    "max_psd": 6719.111,
+    "n_burst": 33,
+    "ratio_median": 7.6252,
+    "ratio_max": 10.5335,
+    "det_fraction": 0.4444
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260118T033941_20260118T034006_062816_07E10A_5E8D.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-01-18T03:39:41.764830Z",
+   "image": "20260118T033941_S1A.png",
+   "overlay": "20260118T033941_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.6016351576858909,
+    "max_excess": 6.558987389565203,
+    "frac3": 0.010304096506659964,
+    "frac6": 0.0008586747088883304
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8471871064644653,
+    "max_excess": 5.138615263641341,
+    "frac3": 0.03776223776223776,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 13,
+    "max_kl": 319968.0,
+    "max_fisher_z": 789.7917,
+    "max_psd": 1224.268,
+    "n_burst": 30,
+    "ratio_median": 6.4143,
+    "ratio_max": 7.3428,
+    "det_fraction": 0.3714
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260130T033941_20260130T034006_062991_07E753_A965.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-01-30T03:39:41.273666Z",
+   "image": "20260130T033941_S1A.png",
+   "overlay": "20260130T033941_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.5094948920310488,
+    "max_excess": 8.250385024954035,
+    "frac3": 0.006429454019979476,
+    "frac6": 0.0008167710318540703
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.6593060119310976,
+    "max_excess": 4.172019882934322,
+    "frac3": 0.01048951048951049,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 13,
+    "max_kl": 319968.0,
+    "max_fisher_z": 704.2429,
+    "max_psd": 1200.426,
+    "n_burst": 30,
+    "ratio_median": 7.9565,
+    "ratio_max": 9.0938,
+    "det_fraction": 0.3714
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260211T033940_20260211T034005_063166_07EDDB_69E1.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-02-11T03:39:40.426994Z",
+   "image": "20260211T033940_S1A.png",
+   "overlay": "20260211T033940_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.61,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.6026896995588713,
+    "max_excess": 5.778619517200781,
+    "frac3": 0.01072296221831281,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.766857861871747,
+    "max_excess": 4.226323640830451,
+    "frac3": 0.028321678321678322,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 16,
+    "max_kl": 319968.0,
+    "max_fisher_z": 869.0219,
+    "max_psd": 1448.32,
+    "n_burst": 30,
+    "ratio_median": 6.1785,
+    "ratio_max": 7.4458,
+    "det_fraction": 0.4571
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260301T033834_20260301T033859_006565_00D3D2_1153.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-03-01T03:38:34.444000Z",
+   "image": "20260301T033834_S1C.png",
+   "overlay": "20260301T033834_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.5601762905691702,
+    "max_excess": 5.923794373430084,
+    "frac3": 0.007437619961612284,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.8392462253275573,
+    "max_excess": 5.923794373430084,
+    "frac3": 0.08111888111888112,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 8,
+    "max_kl": 309969.0,
+    "max_fisher_z": 49.2674,
+    "max_psd": 65.0932,
+    "n_burst": 33,
+    "ratio_median": 8.9738,
+    "ratio_max": 12.3532,
+    "det_fraction": 0.4444
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260313T033834_20260313T033859_006740_00D9D3_E745.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-03-13T03:38:34.688000Z",
+   "image": "20260313T033834_S1C.png",
+   "overlay": "20260313T033834_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6076894023833196,
+    "max_excess": 6.314150522803466,
+    "frac3": 0.013762868609317745,
+    "frac6": 0.00010905601116733554
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9083634737691688,
+    "max_excess": 6.314150522803466,
+    "frac3": 0.08776223776223777,
+    "frac6": 0.0017482517482517483
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 8,
+    "max_kl": 319968.0,
+    "max_fisher_z": 218.1245,
+    "max_psd": 495.248,
+    "n_burst": 33,
+    "ratio_median": 8.007,
+    "ratio_max": 11.7826,
+    "det_fraction": 0.4444
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260325T033834_20260325T033859_006915_00DFCC_9C82.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-03-25T03:38:34.969029Z",
+   "image": "20260325T033834_S1C.png",
+   "overlay": "20260325T033834_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.568348889158585,
+    "max_excess": 8.016578256034677,
+    "frac3": 0.011756238003838772,
+    "frac6": 0.0032498691327865993
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7618150130840754,
+    "max_excess": 5.494376282622717,
+    "frac3": 0.056993006993006995,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 12,
+    "max_kl": 319968.0,
+    "max_fisher_z": 908.4466,
+    "max_psd": 3890.077,
+    "n_burst": 33,
+    "ratio_median": 8.7566,
+    "ratio_max": 15.1196,
+    "det_fraction": 0.6667
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260412T033940_20260412T034005_064041_080EBE_510C.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-04-12T03:39:40.040138Z",
+   "image": "20260412T033940_S1A.png",
+   "overlay": "20260412T033940_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47748,
+    "mean_excess": 0.6637732580541434,
+    "max_excess": 9.707613665957261,
+    "frac3": 0.017403870319175674,
+    "frac6": 0.002178101700594789
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9753578298174019,
+    "max_excess": 5.73029363425146,
+    "frac3": 0.07902097902097902,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 18,
+    "max_kl": 319968.0,
+    "max_fisher_z": 633.5288,
+    "max_psd": 1188.265,
+    "n_burst": 30,
+    "ratio_median": 6.0553,
+    "ratio_max": 7.8387,
+    "det_fraction": 0.5143
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260424T033940_20260424T034005_064216_081547_A73A.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-04-24T03:39:40.212313Z",
+   "image": "20260424T033940_S1A.png",
+   "overlay": "20260424T033940_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.677213028300014,
+    "max_excess": 5.996144473265488,
+    "frac3": 0.029173385830069738,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.6650698914813978,
+    "max_excess": 4.1528649130848265,
+    "frac3": 0.016433566433566433,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 20,
+    "max_kl": 319968.0,
+    "max_fisher_z": 277.8117,
+    "max_psd": 11361.22,
+    "n_burst": 30,
+    "ratio_median": 6.6667,
+    "ratio_max": 9.508,
+    "det_fraction": 0.5714
+   }
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20260506T033939_20260506T034004_064391_081BC3_2A4B.SAFE",
+   "sat": "S1A",
+   "pass": "AM",
+   "start": "2026-05-06T03:39:39.574430Z",
+   "image": "20260506T033939_S1A.png",
+   "overlay": "20260506T033939_S1A_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.55,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 47749,
+    "mean_excess": 0.9932097202272603,
+    "max_excess": 13.864611582228555,
+    "frac3": 0.05512157322666443,
+    "frac6": 0.03227292718172108
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9798503852710153,
+    "max_excess": 6.083525205021587,
+    "frac3": 0.08496503496503496,
+    "frac6": 0.0006993006993006993
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 35,
+    "n_detected": 30,
+    "max_kl": 319968.0,
+    "max_fisher_z": 530.2739,
+    "max_psd": 11604.39,
+    "n_burst": 30,
+    "ratio_median": 5.1728,
+    "ratio_max": 7.6257,
+    "det_fraction": 0.8571
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260524T033838_20260524T033903_007790_00FD50_9AA8.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-05-24T03:38:38.073709Z",
+   "image": "20260524T033838_S1C.png",
+   "overlay": "20260524T033838_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7641780184842949,
+    "max_excess": 8.396084200255778,
+    "frac3": 0.018452277089513174,
+    "frac6": 0.0030535683126853954
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.8881808658125427,
+    "max_excess": 3.9670733588882783,
+    "frac3": 0.037828371278458846,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 7,
+    "max_kl": 319968.0,
+    "max_fisher_z": 259.85,
+    "max_psd": 713.4253,
+    "n_burst": 33,
+    "ratio_median": 9.1052,
+    "ratio_max": 12.9239,
+    "det_fraction": 0.3889
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260605T033838_20260605T033903_007965_010321_0082.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-06-05T03:38:38.692547Z",
+   "image": "20260605T033838_S1C.png",
+   "overlay": "20260605T033838_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7682300859123324,
+    "max_excess": 7.908855533044765,
+    "frac3": 0.023926888850113417,
+    "frac6": 0.001832140987611237
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.911165045657082,
+    "max_excess": 5.358739014562474,
+    "frac3": 0.08161120840630473,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 9,
+    "max_kl": 319968.0,
+    "max_fisher_z": 400.4501,
+    "max_psd": 1269.649,
+    "n_burst": 33,
+    "ratio_median": 8.9776,
+    "ratio_max": 13.8039,
+    "det_fraction": 0.5
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20260618T033849_20260618T033914_003285_005BFE_C4AB.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-06-18T03:38:49.574038Z",
+   "image": "20260618T033849_S1D.png",
+   "overlay": "20260618T033849_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.6731220379294509,
+    "max_excess": 7.233556417586584,
+    "frac3": 0.02325074158087594,
+    "frac6": 0.0020938754144128424
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.8722015314480505,
+    "max_excess": 4.2289603526051,
+    "frac3": 0.05218914185639229,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 11,
+    "max_kl": 319968.0,
+    "max_fisher_z": 769.323,
+    "max_psd": 1914.791,
+    "n_burst": 33,
+    "ratio_median": 9.2539,
+    "ratio_max": 12.7793,
+    "det_fraction": 0.6111
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260706T033837_20260706T033902_008417_010A72_DC62.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-07-06T03:38:37.539932Z",
+   "image": "20260706T033837_S1C.png",
+   "overlay": "20260706T033837_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7486494768686196,
+    "max_excess": 7.239897812519672,
+    "frac3": 0.02045890769499215,
+    "frac6": 0.0009160704938056185
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 1.0004009884500533,
+    "max_excess": 5.110984613396653,
+    "frac3": 0.07985989492119089,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 10,
+    "max_kl": 319968.0,
+    "max_fisher_z": 491.4525,
+    "max_psd": 2658.063,
+    "n_burst": 33,
+    "ratio_median": 10.9877,
+    "ratio_max": 14.7001,
+    "det_fraction": 0.5556
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260718T033838_20260718T033903_008592_01103A_B76A.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-07-18T03:38:38.314460Z",
+   "image": "20260718T033838_S1C.png",
+   "overlay": "20260718T033838_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7805371754421954,
+    "max_excess": 7.52664589865438,
+    "frac3": 0.021833013435700575,
+    "frac6": 0.0004144128424358751
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.9854881209178464,
+    "max_excess": 5.157237340653019,
+    "frac3": 0.07145359019264448,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 15,
+    "max_kl": 319968.0,
+    "max_fisher_z": 842.8447,
+    "max_psd": 2245.311,
+    "n_burst": 33,
+    "ratio_median": 9.0892,
+    "ratio_max": 14.5805,
+    "det_fraction": 0.8333
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260730T033839_20260730T033904_008767_011600_AEED.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-07-30T03:38:39.069198Z",
+   "image": "20260730T033839_S1C.png",
+   "overlay": "20260730T033839_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 2.79,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 45848,
+    "mean_excess": 0.7499702289202353,
+    "max_excess": 8.727476949803197,
+    "frac3": 0.0147879951142907,
+    "frac6": 0.00032716803350200664
+   },
+   "window": {
+    "cells_valid": 2855,
+    "mean_excess": 0.9171393389504606,
+    "max_excess": 4.406695202411221,
+    "frac3": 0.03852889667250438,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 10,
+    "max_kl": 319968.0,
+    "max_fisher_z": 901.4875,
+    "max_psd": 3255.914,
+    "n_burst": 33,
+    "ratio_median": 11.6516,
+    "ratio_max": 19.0706,
+    "det_fraction": 0.5556
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20260817T033854_20260817T033919_004160_0079CD_ED0E.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-08-17T03:38:54.089092Z",
+   "image": "20260817T033854_S1D.png",
+   "overlay": "20260817T033854_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46404,
+    "mean_excess": 0.8171047877064608,
+    "max_excess": 8.22644347028038,
+    "frac3": 0.031031807602792862,
+    "frac6": 0.0002585983966899405
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.0027238470273963,
+    "max_excess": 4.957293601829591,
+    "frac3": 0.07552447552447553,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 10,
+    "max_kl": 319968.0,
+    "max_fisher_z": 1033.981,
+    "max_psd": 5623.444,
+    "n_burst": 30,
+    "ratio_median": 8.5578,
+    "ratio_max": 11.784,
+    "det_fraction": 0.5556
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20260829T033854_20260829T033919_004335_007FF8_DF56.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-08-29T03:38:54.809819Z",
+   "image": "20260829T033854_S1D.png",
+   "overlay": "20260829T033854_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46407,
+    "mean_excess": 0.7230631451009446,
+    "max_excess": 5.552819158466477,
+    "frac3": 0.011657724050251039,
+    "frac6": 0.0
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.843476123842709,
+    "max_excess": 3.640445960133384,
+    "frac3": 0.011188811188811189,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 12,
+    "max_kl": 319968.0,
+    "max_fisher_z": 120.9075,
+    "max_psd": 205.4071,
+    "n_burst": 30,
+    "ratio_median": 8.7054,
+    "ratio_max": 10.5473,
+    "det_fraction": 0.6667
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20260910T033855_20260910T033920_004510_008614_4EDB.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-09-10T03:38:55.073960Z",
+   "image": "20260910T033855_S1D.png",
+   "overlay": "20260910T033855_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46345,
+    "mean_excess": 0.7241477927091587,
+    "max_excess": 6.36990593426188,
+    "frac3": 0.01926852950695868,
+    "frac6": 8.630920271873988e-05
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 1.013299611621472,
+    "max_excess": 5.568562571098525,
+    "frac3": 0.08041958041958042,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 15,
+    "max_kl": 319968.0,
+    "max_fisher_z": 536.4728,
+    "max_psd": 2325.962,
+    "n_burst": 30,
+    "ratio_median": 7.3033,
+    "ratio_max": 9.2559,
+    "det_fraction": 0.8333
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20260928T033852_20260928T033917_009642_01330F_76A4.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-09-28T03:38:52.988362Z",
+   "image": "20260928T033852_S1C.png",
+   "overlay": "20260928T033852_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.28,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 48024,
+    "mean_excess": 0.9626804419803479,
+    "max_excess": 15.13617285456342,
+    "frac3": 0.03192153923038481,
+    "frac6": 0.015159087123105115
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.9326450580066722,
+    "max_excess": 5.074483061935439,
+    "frac3": 0.045454545454545456,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 20,
+    "n_detected": 12,
+    "max_kl": 319968.0,
+    "max_fisher_z": 413.9883,
+    "max_psd": 3468.934,
+    "n_burst": 33,
+    "ratio_median": 8.6684,
+    "ratio_max": 11.3589,
+    "det_fraction": 0.6
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261010T033853_20261010T033918_009817_0138E4_48BC.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-10-10T03:38:53.008399Z",
+   "image": "20261010T033853_S1C.png",
+   "overlay": "20261010T033853_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.28,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 48024,
+    "mean_excess": 0.8696133892990239,
+    "max_excess": 16.644157386378787,
+    "frac3": 0.0384807596201899,
+    "frac6": 0.019094619356988172
+   },
+   "window": {
+    "cells_valid": 2865,
+    "mean_excess": 0.9068873819833525,
+    "max_excess": 5.5165453746181825,
+    "frac3": 0.06771378708551483,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 20,
+    "n_detected": 4,
+    "max_kl": 319968.0,
+    "max_fisher_z": 67.9293,
+    "max_psd": 91.2943,
+    "n_burst": 33,
+    "ratio_median": 6.5536,
+    "ratio_max": 10.9623,
+    "det_fraction": 0.2
+   }
+  },
+  {
+   "id": "S1C_IW_GRDH_1SDV_20261022T033853_20261022T033918_009992_013EE3_7BD9.SAFE",
+   "sat": "S1C",
+   "pass": "AM",
+   "start": "2026-10-22T03:38:53.066015Z",
+   "image": "20261022T033853_S1C.png",
+   "overlay": "20261022T033853_S1C_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.28,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 48024,
+    "mean_excess": 0.692137825457397,
+    "max_excess": 9.053910366960238,
+    "frac3": 0.026590871231051142,
+    "frac6": 0.0058928868898883895
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.6407521995236076,
+    "max_excess": 2.927096594495538,
+    "frac3": 0.0,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 20,
+    "n_detected": 6,
+    "max_kl": 19.3561,
+    "max_fisher_z": 435.4744,
+    "max_psd": 845.5223,
+    "n_burst": 33,
+    "ratio_median": 10.7441,
+    "ratio_max": 15.7038,
+    "det_fraction": 0.3
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261109T033855_20261109T033920_005385_00A44E_EAB2.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-11-09T03:38:55.065404Z",
+   "image": "20261109T033855_S1D.png",
+   "overlay": "20261109T033855_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46345,
+    "mean_excess": 0.628045396526539,
+    "max_excess": 7.547074953168817,
+    "frac3": 0.009386125795662963,
+    "frac6": 0.0010788650339842486
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7663016700750239,
+    "max_excess": 4.032132650997582,
+    "frac3": 0.01853146853146853,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 8,
+    "max_kl": 319968.0,
+    "max_fisher_z": 699.6249,
+    "max_psd": 1517.068,
+    "n_burst": 30,
+    "ratio_median": 8.3378,
+    "ratio_max": 10.7376,
+    "det_fraction": 0.4444
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261121T033854_20261121T033919_005560_00AA56_DC1C.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-11-21T03:38:54.754984Z",
+   "image": "20261121T033854_S1D.png",
+   "overlay": "20261121T033854_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46345,
+    "mean_excess": 0.5827130081559756,
+    "max_excess": 6.002454913814191,
+    "frac3": 0.009019311684108317,
+    "frac6": 2.157730067968497e-05
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.6299110589613643,
+    "max_excess": 3.0005226471033453,
+    "frac3": 0.00034965034965034965,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 7,
+    "max_kl": 309969.0,
+    "max_fisher_z": 190.3696,
+    "max_psd": 140.5663,
+    "n_burst": 30,
+    "ratio_median": 11.0776,
+    "ratio_max": 17.9274,
+    "det_fraction": 0.3889
+   }
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261203T033854_20261203T033919_005735_00B06A_6EAE.SAFE",
+   "sat": "S1D",
+   "pass": "AM",
+   "start": "2026-12-03T03:38:54.072657Z",
+   "image": "20261203T033854_S1D.png",
+   "overlay": "20261203T033854_S1D_band.png",
+   "bounds": [
+    47.8362377650018,
+    37.53431621419277,
+    48.19556223499821,
+    38.07148378580723
+   ],
+   "geo_rms_px": 3.06,
+   "coverage": 1.0,
+   "scene": {
+    "cells_valid": 46345,
+    "mean_excess": 0.719457176323761,
+    "max_excess": 8.150568513674521,
+    "frac3": 0.019203797604919623,
+    "frac6": 0.0019419570611716474
+   },
+   "window": {
+    "cells_valid": 2860,
+    "mean_excess": 0.7897370223044592,
+    "max_excess": 3.8461577762389965,
+    "frac3": 0.017482517482517484,
+    "frac6": 0.0
+   },
+   "esa": {
+    "polarisation": "VV",
+    "mitigation": "TimeFrequency",
+    "n_noise": 18,
+    "n_detected": 5,
+    "max_kl": 319968.0,
+    "max_fisher_z": 99.6226,
+    "max_psd": 83.3351,
+    "n_burst": 30,
+    "ratio_median": 7.4306,
+    "ratio_max": 10.7803,
+    "det_fraction": 0.2778
+   }
+  }
+ ]
+}

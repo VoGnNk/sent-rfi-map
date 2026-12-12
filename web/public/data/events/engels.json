@@ -1,0 +1,11 @@
+{
+ "location": "engels",
+ "start": "2025-01-01",
+ "end": "2026-12-12",
+ "firms_radius_km": 25.0,
+ "acled_radius_km": 60.0,
+ "firms_source": "VIIRS NOAA-20 (SP+NRT), без низької впевненості",
+ "firms_daily": [],
+ "acled": [],
+ "acled_note": "Безкоштовний акаунт ACLED бачить лише події старше 12 місяців."
+}
