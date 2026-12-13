@@ -7,19 +7,17 @@ import { Glossary, Term, Tip } from "./terms.jsx";
 import { day, fmt, level, pct, verdict } from "./insights.js";
 
 const BASE = `${DATA}images/`;
-const SPEEDS = [{ label: "повільно", ms: 1600 }, { label: "звичайно", ms: 900 }, { label: "швидко", ms: 450 }];
+const FRAME_MS = 1600; // пауза між кадрами при відтворенні
 
 export default function ImageView({ locations }) {
   const [indexes, setIndexes] = useState({});
   const [loc, setLoc] = useState(null);
   const [sel, setSel] = useState(null);
-  const [overlay, setOverlay] = useState(true);
+  const [overlay, setOverlay] = useState(false); // шар перешкод вимкнений за замовчуванням
   const [opacity, setOpacity] = useState(0.9);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
   const [events, setEvents] = useState(null);
   const [shown, setShown] = useState(null); // id знімка, який зараз справді намальовано
-  const [mode, setMode] = useState("raw"); // raw = сирий надлишок, clean = мінус статика треку
   const [weather, setWeather] = useState(null);
 
   useEffect(() => {
@@ -69,28 +67,16 @@ export default function ImageView({ locations }) {
     return () => { alive = false; };
   }, [loc]);
 
-  const rawIdx = loc ? indexes[loc] : null;
-  const hasClean = !!rawIdx && rawIdx.items.some((i) => i.clean);
-  // У режимі «очищений» підміняємо метрики й червоний шар; решта сторінки працює без змін.
-  const idx = useMemo(() => {
-    if (!rawIdx) return null;
-    return {
-      ...rawIdx,
-      items: rawIdx.items.map((i) =>
-        mode === "clean" && i.clean
-          ? { ...i, rawWindow: i.window, window: { ...i.window, ...i.clean }, overlay: i.overlay_clean }
-          : i),
-    };
-  }, [rawIdx, mode]);
+  const idx = loc ? indexes[loc] : null;
   const n = idx ? idx.items.length : 0;
 
   // Відтворення: наступний знімок лише після того, як поточний намальовано, і з паузою вибраної довжини.
   const curId = idx && sel !== null ? idx.items[sel].id : null;
   useEffect(() => {
     if (!playing || !n || curId === null || shown !== curId) return;
-    const t = setTimeout(() => setSel((s) => (s === null ? 0 : (s + 1) % n)), SPEEDS[speed].ms);
+    const t = setTimeout(() => setSel((s) => (s === null ? 0 : (s + 1) % n)), FRAME_MS);
     return () => clearTimeout(t);
-  }, [playing, speed, n, shown, curId]);
+  }, [playing, n, shown, curId]);
 
   // Підвантажуємо наступні кадри наперед (знімок і червоний шар разом).
   useEffect(() => {
@@ -112,13 +98,12 @@ export default function ImageView({ locations }) {
   }
 
   const item = idx.items[sel];
-  // Рівні («спокійно» тощо) відкалібровані під сирий надлишок, для очищеного їх не показуємо.
-  const lvl = (v, it = item) => (mode === "clean" ? { name: "очищене", cls: "na" } : level(v, it.detector === "stack"));
+  const stackPoint = idx.items.some((i) => i.detector === "stack");
+  const lvl = (v, it = item) => level(v, it.detector === "stack");
   const lv = lvl(item.window.mean_excess);
   const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
   const DB = <Term k="db">дБ</Term>;
   const wx = weather ? weather[item.id] : null;
-  const cleaned = mode === "clean" && item.rawWindow;
 
   return (
     <div className="imgview">
@@ -154,29 +139,24 @@ export default function ImageView({ locations }) {
         </div>
 
         <h2>Шар</h2>
-        {!hasClean && (
+        {stackPoint ? (
+          <>
+            <p className="muted">
+              Червоний шар рахується <Term k="stack">по стеку знімків</Term>: кожен піксель порівнюється з тим, яким він
+              буває на цьому місці при тій самій геометрії зйомки.
+            </p>
+            <ul className="legend">
+              <li><span className="sw red" /> завада (пройшла перевірку на смугу)</li>
+              <li><span className="sw blue" /> відкинуто: море (хвилювання, вітер)</li>
+              <li><span className="sw green" /> відкинуто: суша (поля, вегетація, лід)</li>
+            </ul>
+          </>
+        ) : (
           <p className="muted">
-            Для цієї точки червоний шар рахується <Term k="stack">по стеку знімків</Term>: кожен піксель порівнюється з тим, яким він
-            буває на цьому місці при тій самій геометрії зйомки. Окремий «очищений» шар не потрібен.
+            Червоний шар показує перевищення шумового дна по блоках знімка. Для точного шару потрібен стек знімків, зараз він
+            є лише для Керченського мосту.
           </p>
         )}
-        {!hasClean && (
-          <ul className="legend">
-            <li><span className="sw red" /> завада (пройшла перевірку на смугу)</li>
-            <li><span className="sw blue" /> відкинуто: море (хвилювання, вітер)</li>
-            <li><span className="sw green" /> відкинуто: суша (поля, вегетація, лід)</li>
-          </ul>
-        )}
-        {hasClean && <>
-        <label>
-          <input type="radio" name="mode" checked={mode === "raw"} onChange={() => setMode("raw")} />{" "}
-          <Tip text="Сирий надлишок шумового дна, як він є. Включає і звичайні для місця ефекти (море, суша, геометрія треку).">Сирий</Tip>
-        </label>
-        <label>
-          <input type="radio" name="mode" checked={mode === "clean"} onChange={() => setMode("clean")} />{" "}
-          <Tip text="Сирий надлишок мінус звичайне для цього місця й треку (статика). Лишається те, що змінилось саме в цей день. Постійні джерела теж зникають.">Очищений</Tip>
-        </label>
-        </>}
         <label>
           <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />{" "}
           <Tip text="Червоний шар на знімку: де «шумове дно» радара вище за спокійний рівень. Чим червоніше й щільніше, тим сильніше перевищення.">
@@ -209,9 +189,6 @@ export default function ImageView({ locations }) {
           <input type="range" min="0" max={n - 1} value={sel} className="scrub"
                  onChange={(e) => { setPlaying(false); setSel(+e.target.value); }} aria-label="Дата знімка" />
           <button className="ghost" onClick={() => { setPlaying(false); setSel((sel + 1) % n); }} aria-label="Наступний">▶</button>
-          <select className="inline" value={speed} onChange={(e) => setSpeed(+e.target.value)} aria-label="Швидкість">
-            {SPEEDS.map((s, k) => <option key={s.label} value={k}>{s.label}</option>)}
-          </select>
         </div>
         <div className="nowdate">
           <b>{item.start.slice(0, 16).replace("T", " ")} UTC</b> · {item.sat} · {item.pass === "AM" ? "ранковий прохід" : "вечірній прохід"} ·{" "}
@@ -232,10 +209,7 @@ export default function ImageView({ locations }) {
             <li>
               Середнє <Term k="excess">перевищення</Term> <Term k="floor">шумового дна</Term> у вікні:{" "}
               <b>{fmt(item.window.mean_excess)} {DB}</b>, максимум <b>{fmt(item.window.max_excess)} {DB}</b>
-              {cleaned && (
-                <> (<Term k="clean">очищене</Term>: сире було <b>{fmt(item.rawWindow.mean_excess)} {DB}</b>, мінус <Term k="static">статика</Term>{" "}
-                <b>{fmt(item.window.static_mean)} {DB}</b>)</>
-              )}.{" "}
+.{" "}
               <Term k="frac">Частка вікна</Term> понад 3 {DB}: <b>{pct(item.window.frac3)}</b>, понад 6 {DB}:{" "}
               <b>{pct(item.window.frac6)}</b>.
             </li>
@@ -261,14 +235,7 @@ export default function ImageView({ locations }) {
 
         <section className="card verdictcard">
           <div className="cardhead"><h2>Висновок щодо цього знімка</h2></div>
-          {mode === "clean" ? (
-            <p>
-              Для очищеного шару словесних висновків нема: рівні («спокійно», «помірно» тощо) відкалібровані під сирий надлишок. Дивись число
-              і порівняння з іншими датами на графіку. Щоб побачити висновок, перемкни шар на «Сирий».
-            </p>
-          ) : (
-            verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)
-          )}
+          {verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)}
           <p className="note">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
         </section>
 

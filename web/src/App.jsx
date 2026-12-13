@@ -1,6 +1,5 @@
 import { DATA } from "./dataUrl.js";
 import { useEffect, useState } from "react";
-import HowItWorks from "./HowItWorks.jsx";
 import ImageView from "./ImageView.jsx";
 import SceneMap from "./SceneMap.jsx";
 
@@ -25,10 +24,8 @@ export default function App() {
         <span className="logo">RFI//PROBE</span>
         <button className={tab === "images" ? "on" : ""} onClick={() => setTab("images")}>Знімки</button>
         <button className={tab === "scenes" ? "on" : ""} onClick={() => setTab("scenes")}>Карта сцен</button>
-        <button className={tab === "how" ? "on" : ""} onClick={() => setTab("how")}>Як це працює</button>
       </nav>
       {error && <p role="alert" style={{ padding: 14 }}>{error}</p>}
-      {tab === "how" && <HowItWorks />}
       {data && tab === "images" && <ImageView locations={data.points} />}
       {data && tab === "scenes" && <SceneMap data={data} />}
     </div>

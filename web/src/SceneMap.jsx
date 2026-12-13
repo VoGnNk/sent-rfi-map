@@ -30,7 +30,6 @@ export default function SceneMap({ data }) {
     [data, satOn, point]
   );
 
-  const totalGb = visible.reduce((a, s) => a + s.size_gb, 0);
   const countByPoint = useMemo(() => {
     const m = {};
     for (const p of data.points) m[p.id] = data.scenes.filter((s) => s.points.includes(p.id)).length;
@@ -67,7 +66,7 @@ export default function SceneMap({ data }) {
         fillColor: SAT_COLOR[s.sat] ?? "#555",
         fillOpacity: 0.03,
       })
-        .bindTooltip(tip([s.start.slice(0, 16).replace("T", " "), s.sat, s.pass, `${s.size_gb} ГБ`]), { sticky: true })
+        .bindTooltip(tip([s.start.slice(0, 16).replace("T", " ") + " UTC", s.sat, s.pass === "AM" ? "ранок" : "вечір"]), { sticky: true })
         .on("mouseover", () => setHover(s.id))
         .on("mouseout", () => setHover(null))
         .addTo(g);
@@ -97,7 +96,7 @@ export default function SceneMap({ data }) {
         fillColor: p.kind === "target" ? "#c0392b" : "#2e7d32",
         fillOpacity: 1,
       })
-        .bindTooltip(tip([p.name, `сцен: ${countByPoint[p.id]}`]), { permanent: false })
+        .bindTooltip(tip([p.name, `знімків: ${countByPoint[p.id]}`]), { permanent: false })
         .on("click", () => setPoint(p.id))
         .addTo(g);
     });
@@ -117,14 +116,14 @@ export default function SceneMap({ data }) {
   return (
     <div className="app">
       <aside className="side">
-        <h1>Які знімки ми взяли</h1>
+        <h1>Карта знімків</h1>
         <p className="muted">
-          Кожен контур це одна сцена Sentinel-1 (~250×170 км, ≈0,8 ГБ). Показані ті, що завантажені для наших
-          точок. «Оброблено» означає, що великий файл після аналізу видалено, лишились картинки й числа.
+          Кожен контур це територія, яку охопив один знімок супутника Sentinel-1 (приблизно 250×170 км). Познач
+          супутник, щоб побачити його знімки, або вибери місце зі списку.
         </p>
 
         <h2>Супутник</h2>
-        {!sats.some((s) => satOn[s]) && <p className="muted">Познач супутник, щоб побачити його сцени.</p>}
+        {!sats.some((s) => satOn[s]) && <p className="muted">Познач супутник, щоб побачити його знімки.</p>}
         {sats.map((s) => {
           const n = data.scenes.filter((x) => x.sat === s).length;
           return (
@@ -139,19 +138,19 @@ export default function SceneMap({ data }) {
           );
         })}
 
-        <h2>Точка перевірки</h2>
+        <h2>Місце</h2>
         <select value={point} onChange={(e) => (e.target.value === "all" ? setPoint("all") : focusPoint(e.target.value))}>
-          <option value="all">Усі точки</option>
+          <option value="all">Усі місця</option>
           {data.points.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} ({countByPoint[p.id]})
             </option>
           ))}
         </select>
-        <p className="muted">Червоні кружечки: наші точки перевірки. Клік по точці на карті вибирає її.</p>
+        <p className="muted">Кружечки на карті це місця, які ми перевіряємо. Клік по кружечку вибирає його.</p>
 
         <h2>
-          Сцени: {visible.length}, {totalGb.toFixed(1)} ГБ
+          Знімків: {visible.length}
         </h2>
         <ul className="scenelist">
           {[...visible].reverse().map((s) => (
@@ -163,7 +162,7 @@ export default function SceneMap({ data }) {
               onClick={() => focusScene(s)}
             >
               <span style={{ color: SAT_COLOR[s.sat] ?? "#555" }}>●</span> {s.start.slice(0, 10)} {s.start.slice(11, 16)}{" "}
-              <b>{s.sat}</b> <span className="muted">{s.pass} · {s.size_gb} ГБ{s.on_disk ? "" : " · оброблено"}</span>
+              <b>{s.sat}</b> <span className="muted">{s.pass === "AM" ? "ранок" : "вечір"}</span>
             </li>
           ))}
         </ul>
