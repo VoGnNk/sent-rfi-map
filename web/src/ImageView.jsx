@@ -91,14 +91,13 @@ export default function ImageView({ locations }) {
     return (
       <div className="imgview">
         <p className="muted" style={{ padding: 14 }}>
-          Немає знімків. Згенеруй їх командою <code>rfi-probe run-all</code> (див. README).
+          Почекайте, сайт завантажується. Якщо знімки не зʼявились за хвилину, оновіть сторінку.
         </p>
       </div>
     );
   }
 
   const item = idx.items[sel];
-  const stackPoint = idx.items.some((i) => i.detector === "stack");
   const lvl = (v, it = item) => level(v, it.detector === "stack");
   const lv = lvl(item.window.mean_excess);
   const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
@@ -139,24 +138,9 @@ export default function ImageView({ locations }) {
         </div>
 
         <h2>Шар</h2>
-        {stackPoint ? (
-          <>
-            <p className="muted">
-              Червоний шар рахується <Term k="stack">по стеку знімків</Term>: кожен піксель порівнюється з тим, яким він
-              буває на цьому місці при тій самій геометрії зйомки.
-            </p>
-            <ul className="legend">
-              <li><span className="sw red" /> завада (пройшла перевірку на смугу)</li>
-              <li><span className="sw blue" /> відкинуто: море (хвилювання, вітер)</li>
-              <li><span className="sw green" /> відкинуто: суша (поля, вегетація, лід)</li>
-            </ul>
-          </>
-        ) : (
-          <p className="muted">
-            Червоний шар показує перевищення шумового дна по блоках знімка. Для точного шару потрібен стек знімків, зараз він
-            є лише для Керченського мосту.
-          </p>
-        )}
+        <p className="muted">
+          Червоне це місця, де шум радара помітно вищий за спокійний рівень уздовж смуги знімка.
+        </p>
         <label>
           <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />{" "}
           <Tip text="Червоний шар на знімку: де «шумове дно» радара вище за спокійний рівень. Чим червоніше й щільніше, тим сильніше перевищення.">

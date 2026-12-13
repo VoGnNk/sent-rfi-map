@@ -15,7 +15,7 @@ export default function App() {
         if (!Array.isArray(j.points) || !Array.isArray(j.scenes)) throw new Error("Невірний формат даних");
         setData(j);
       })
-      .catch((e) => setError(`Не вдалося завантажити scenes.json: ${e.message}`));
+      .catch((e) => setError(`Дані ще не завантажились. Оновіть сторінку за хвилину. (${e.message})`));
   }, []);
 
   return (

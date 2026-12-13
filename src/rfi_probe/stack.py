@@ -245,7 +245,7 @@ def detect(loc: Location, log=print) -> int:
                 continue
             c = json.loads(cache.read_text(encoding="utf-8"))
             item = c["item"]
-            _overlay_png(e, db, root / item["overlay"], cand, sea)
+            _overlay_png(e, db, root / item["overlay"])
             item.setdefault("window_old", item["window"])
             item["window"] = _metrics(e, db)
             item["detector"] = "stack"
