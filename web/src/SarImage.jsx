@@ -10,6 +10,7 @@ const cache = new Map(); // ключ -> Promise<canvas | image>; порядок 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = "anonymous"; // для canvas зі знімків на іншому домені (Hugging Face)
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error("не вдалося завантажити знімок"));
     img.src = src;

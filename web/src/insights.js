@@ -21,11 +21,13 @@ export function rank(values, v) {
 }
 
 // Умовні рівні (НЕ калібровані): орієнтир за спокійними й сильними знімками, які ми бачили.
-export function level(v) {
+// Для детектора по стеку (перевищення над найчистішим рівнем) шкала інша: спокійні знімки дають 0–1 дБ, «серед» 4–6, сильні 8 і більше.
+export function level(v, stack = false) {
   if (v === null || v === undefined) return { name: "н/д", cls: "na" };
-  if (v < 1.5) return { name: "спокійно", cls: "ok" };
-  if (v < 3) return { name: "помірно", cls: "mid" };
-  if (v < 4.5) return { name: "підвищено", cls: "high" };
+  const [a, b, c] = stack ? [1.5, 4, 8] : [1.5, 3, 4.5];
+  if (v < a) return { name: "спокійно", cls: "ok" };
+  if (v < b) return { name: "помірно", cls: "mid" };
+  if (v < c) return { name: "підвищено", cls: "high" };
   return { name: "сильно", cls: "crit" };
 }
 
@@ -101,7 +103,7 @@ export function verdict(item, items) {
   if (v === null || v === undefined) return ["У цьому вікні замало даних для висновку."];
   const all = items.map((i) => i.window.mean_excess).filter((x) => x !== null && x !== undefined);
   const r = rank(all, v);
-  const lv = level(v);
+  const lv = level(v, item.detector === "stack");
   const out = [
     `Рівень завад біля точки: ${lv.name} (${fmt(v)} дБ). Це більше, ніж на ${pct(r)} знімків цієї точки (усього ${all.length}).`,
   ];

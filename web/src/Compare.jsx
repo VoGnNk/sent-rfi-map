@@ -1,9 +1,10 @@
+import { DATA } from "./dataUrl.js";
 import { useMemo, useState } from "react";
 import SarImage from "./SarImage.jsx";
 import { Term } from "./terms.jsx";
 import { day, eventStats, eventVerdict, fmt, pct } from "./insights.js";
 
-const BASE = `${import.meta.env.BASE_URL}data/images/`;
+const BASE = `${DATA}images/`;
 
 function Tile({ title, s, tone }) {
   return (

@@ -108,14 +108,17 @@ MAX_XML_BYTES = 50 * 1024 * 1024
 
 
 def fetch_rfi_annotation(session: requests.Session, tokens, product: Product,
-                         raw_dir: Path, pol: str = "vv") -> Path | None:
-    """Вбудований звіт ESA про завади (annotation/rfi/*.xml, сотні КБ) для потрібної поляризації."""
+                         raw_dir: Path, pol: str = "vv", subdir: str = "rfi", prefix: str = "") -> Path | None:
+    """Малий XML анотації продукту для потрібної поляризації: звіт ESA про завади (annotation/rfi, за замовчуванням)
+    або шум/калібрування (subdir="calibration", prefix="noise" чи "calibration")."""
+    if subdir not in ("rfi", "calibration"):
+        raise ValueError("Недозволений підкаталог анотації")
     if not NAME_RE.match(product.name):
         raise ValueError("Небезпечна назва продукту")
     marker = f"-{pol.lower()}-"
-    listing = _nodes_url(product, [_root_node(product), "annotation", "rfi"]) + "/Nodes"
+    listing = _nodes_url(product, [_root_node(product), "annotation", subdir]) + "/Nodes"
     names = [n.get("Name", "") for n in safe_get(session, listing, token=tokens.token()).json().get("result", [])]
-    names = [n for n in names if XML_RE.match(n) and marker in n.lower()]
+    names = [n for n in names if XML_RE.match(n) and marker in n.lower() and n.lower().startswith(prefix)]
     if not names:
         return None
     dest = (raw_dir / product.name / names[0]).resolve()
@@ -124,7 +127,7 @@ def fetch_rfi_annotation(session: requests.Session, tokens, product: Product,
     if dest.exists():
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    url = _nodes_url(product, [_root_node(product), "annotation", "rfi", names[0]]) + "/$value"
+    url = _nodes_url(product, [_root_node(product), "annotation", subdir, names[0]]) + "/$value"
     total = 0
     tmp = dest.with_suffix(".part")
     with safe_get(session, url, token=tokens.token(), stream=True) as resp, open(tmp, "wb") as fh:

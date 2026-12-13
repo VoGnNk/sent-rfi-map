@@ -318,6 +318,27 @@ def cmd_fetch_weather(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_detect_stack(args: argparse.Namespace) -> int:
+    """Новий детектор: перевищення відносно звичайного рівня пікселя на цьому треку (стек знімків точки)."""
+    from . import stack
+
+    loc = _one_location(args.location)
+    if not args.no_windows:
+        print(f"Нових вікон: {stack.build_windows(loc, log=lambda m: print(m, flush=True))}", flush=True)
+    stack.detect(loc, log=lambda m: print(m, flush=True))
+    return 0
+
+
+def cmd_slc_overlay(args: argparse.Namespace) -> int:
+    """Шар завад за SLC для дат зі скачаними комплексними даними (після detect-stack)."""
+    from . import slc_overlay
+
+    loc = _one_location(args.location)
+    n = slc_overlay.apply(loc, log=lambda m: print(m, flush=True))
+    print(f"Знімків із шаром за SLC: {n}")
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     """Точки + контури завантажених сцен для вкладки «Карта» (web/public/data/scenes.json)."""
     from .config import project_root
@@ -441,6 +462,15 @@ def main(argv: list[str] | None = None) -> int:
 
     fw = sub.add_parser("fetch-weather", help="вітер і опади в момент кожного знімка (Open-Meteo/ERA5, без ключа)")
     fw.set_defaults(func=cmd_fetch_weather)
+
+    ds = sub.add_parser("detect-stack", help="детектор по стеку знімків точки (потрібні скачані tiff)")
+    ds.add_argument("--location", required=True)
+    ds.add_argument("--no-windows", action="store_true", help="не вирізати вікна з tiff, взяти з кешу")
+    ds.set_defaults(func=cmd_detect_stack)
+
+    so = sub.add_parser("slc-overlay", help="шар завад за SLC для дат зі скачаними SLC (після detect-stack)")
+    so.add_argument("--location", required=True)
+    so.set_defaults(func=cmd_slc_overlay)
 
     ex = sub.add_parser("export", help="точки і контури завантажених сцен (web/public/data/scenes.json)")
     ex.add_argument("--out", help="інший шлях (лише всередині проєкту)")

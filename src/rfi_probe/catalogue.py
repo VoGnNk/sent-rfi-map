@@ -18,7 +18,7 @@ from .http import safe_get
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 NAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,200}$")
 # Дозволені типи продуктів у пошуку (значення підставляється у фільтр).
-PRODUCT_TOKENS = frozenset({"IW_GRDH", "IW_SLC_", "EW_GRDM"})
+PRODUCT_TOKENS = frozenset({"IW_GRDH", "IW_SLC_", "EW_GRDM", "IW_RAW_"})
 
 # Орієнтовний bbox Криму: (min_lon, min_lat, max_lon, max_lat)
 CRIMEA_BBOX = (32.4, 44.3, 36.7, 46.2)

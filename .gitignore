@@ -26,3 +26,4 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+web/public/data/
