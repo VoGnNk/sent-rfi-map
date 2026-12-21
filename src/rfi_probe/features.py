@@ -149,3 +149,90 @@ def raw_noise_features(dat: Path) -> tuple[list[dict], np.ndarray]:
             if r["iw"] == iw:
                 r["excess_dB"] = round(r["P_dB"] - base, 1)
     return rows, (np.array(specs, np.float16) if specs else np.zeros((0, 1024), np.float16))
+
+
+# ---------- RAW: ехо-рядки (по кожному імпульсу вздовж орбіти) ----------
+
+ECHO_EDGE = 600          # відліки з країв швидкого часу не беремо
+ECHO_BLK = 256
+ECHO_FS = 64.345         # МГц
+ECHO_BW = {"iw1": 56.5, "iw2": 48.3, "iw3": 42.8}
+ECHO_SW = {10: "iw1", 11: "iw2", 12: "iw3"}
+
+
+def _runmean_axis1(a: np.ndarray, k: int) -> np.ndarray:
+    h = k // 2
+    c = np.cumsum(np.pad(a, ((0, 0), (h, h)), mode="edge"), axis=1, dtype=np.float64)
+    c = np.concatenate([np.zeros((a.shape[0], 1)), c], axis=1)
+    return ((c[:, k:] - c[:, :-k]) / k).astype(a.dtype)
+
+
+def _echo_line_features(x: np.ndarray, iw: str):
+    """Для блоку ехо-рядків: підлога L (дБ), імпульсність, найвища спектральна лінія (дБ над локальним рівнем) і її частота (МГц)."""
+    n = x.shape[0]
+    nfull = (x.shape[1] - 2 * ECHO_EDGE) // 1024
+    body = x[:, ECHO_EDGE : ECHO_EDGE + nfull * 1024]
+    p = np.abs(body) ** 2
+    nblk = p.shape[1] // ECHO_BLK
+    pb = p[:, : nblk * ECHO_BLK].reshape(n, nblk, ECHO_BLK).mean(-1)
+    L = np.percentile(10 * np.log10(pb + 1e-9), 10, axis=1)
+    nb = p.shape[1] // 64
+    bp = p[:, : nb * 64].reshape(n, nb, 64).mean(-1)
+    burst = (bp / _runmean_axis1(bp, 41))[:, 20:-20].std(1) / (1 / np.sqrt(64))
+    win = np.hanning(1024).astype(np.float32)
+    acc = np.zeros((n, 1024), np.float64)
+    for i0 in range(0, n, 200):      # шматками по 200 рядків: без великих проміжних масивів
+        seg = body[i0 : i0 + 200].reshape(-1, nfull, 1024) * win
+        acc[i0 : i0 + 200] = (np.abs(np.fft.fft(seg, axis=-1)) ** 2).mean(1)
+    sdb = 10 * np.log10(np.fft.fftshift(acc, axes=-1) + 1e-9)
+    f = np.fft.fftshift(np.fft.fftfreq(1024, 1 / ECHO_FS))
+    d = sdb - _runmean_axis1(sdb, 129)
+    band = (np.abs(f) > 0.4) & (np.abs(f) < 0.9 * ECHO_BW[iw] / 2 - 1.5)   # без постійної складової і країв смуги
+    dd = np.where(band[None, :], d, -99.0)
+    k = np.argmax(dd, axis=1)
+    return L.astype(np.float32), burst.astype(np.float32), dd[np.arange(n), k].astype(np.float32), f[k].astype(np.float32)
+
+
+def _med_smooth(a: np.ndarray, k: int = 27) -> np.ndarray:
+    out = a.copy()
+    h = k // 2
+    for i in range(h, len(a) - h):
+        w = a[i - h : i + h + 1]
+        if np.isfinite(w).sum() > h:
+            out[i] = np.nanmedian(w)
+    return out
+
+
+def raw_echo_features(dat: Path) -> dict:
+    """Ознаки по всіх ехо-рядках RAW-файла: час (с від 1970, UTC), підйом завади E (дБ), імпульсність, лінія (підйом і частота)."""
+    import sentinel1decoder as s1
+
+    t_off = (GPS0 - dt.datetime(1970, 1, 1)).total_seconds() - LEAP
+    L0 = s1.Level0File(str(dat))
+    md = L0.packet_metadata
+    sm = L0.get_chunks_summary()
+    out: dict = {}
+    for sw, iw in ECHO_SW.items():
+        T, Ls, Bu, Pr, Fp, Bi, Po = [], [], [], [], [], [], []
+        for b, ch in enumerate(sm.get(f"echo_swath_{sw}", [])):
+            x = L0.get_acquisition_chunk_data(ch)
+            r = md.xs(ch, level=0)
+            t = t_off + r["Coarse Time"].to_numpy().astype(np.float64) + r["Fine Time"].to_numpy().astype(np.float64)
+            L, burst, prom, fpk = _echo_line_features(x, iw)
+            T.append(t); Ls.append(L); Bu.append(burst); Pr.append(prom); Fp.append(fpk)
+            Bi.append(np.full(len(t), b)); Po.append(np.arange(len(t)))
+        if not T:
+            continue
+        t, L, burst, prom, fpk, b, p = map(np.concatenate, (T, Ls, Bu, Pr, Fp, Bi, Po))
+        nbur, plen = int(b.max()) + 1, int(p.max()) + 1
+        M = np.full((nbur, plen), np.nan, np.float32)
+        M[b, p] = L
+        with np.errstate(all="ignore"):
+            B = np.nanpercentile(M, 20, axis=0)
+        E = _med_smooth(L - B[p])
+        out[f"{iw}_t"] = t
+        out[f"{iw}_E"] = E.astype(np.float16)
+        out[f"{iw}_burst"] = burst.astype(np.float16)
+        out[f"{iw}_prom"] = prom.astype(np.float16)
+        out[f"{iw}_fpk"] = fpk.astype(np.float16)
+    return out

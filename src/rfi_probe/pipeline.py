@@ -53,7 +53,7 @@ def esa_summary(prod_name: str) -> dict | None:
     d = data_dir() / "raw" / prod_name
     if not d.is_dir():
         return None
-    for x in sorted(d.glob("*-vv-*.xml")):
+    for x in sorted(d.glob("rfi-*-vv-*.xml")):
         try:
             r = rfi_parser.parse_rfi_file(x).to_dict()
         except Exception:

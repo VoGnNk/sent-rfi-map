@@ -9,7 +9,7 @@
 
 Запуск (PowerShell, з папки проєкту):
     .venv\\Scripts\\python.exe analysis\\collect_all.py kerch_bridge --dry-run     # лише порахувати обсяг
-    .venv\\Scripts\\python.exe analysis\\collect_all.py kerch_bridge               # сама робота, 4 потоки
+    .venv\\Scripts\\python.exe analysis\\collect_all.py kerch_bridge --no-slc      # лише RAW (достатньо для аналізу завад), 4 потоки
 
 Прогрес: рядок стану кожні 2 хв (скільки сцен готово, що робить кожен потік, МБ/с, орієнтовний залишок) і рядок на кожну готову сцену.
 Журнал: data/collect_<точка>.log
@@ -36,12 +36,13 @@ from rfi_probe.auth import TokenProvider  # noqa: E402
 from rfi_probe.catalogue import search  # noqa: E402
 from rfi_probe.config import credentials, data_dir  # noqa: E402
 from rfi_probe.download import _nodes_url, _root_node  # noqa: E402
-from rfi_probe.features import raw_noise_features, slc_swath_features  # noqa: E402
+from rfi_probe.features import raw_echo_features, raw_noise_features, slc_swath_features  # noqa: E402
 from rfi_probe.http import new_session, safe_get  # noqa: E402
 
 TMP = data_dir() / "collect_tmp"
 OUT_SLC = data_dir() / "analysis" / "slc"
 OUT_RAW = data_dir() / "analysis" / "raw" / "noise"
+OUT_ECHO = data_dir() / "analysis" / "raw" / "echo"
 DONE = data_dir() / "analysis" / "collect"
 
 tls = threading.local()
@@ -133,8 +134,9 @@ def free_gb() -> float:
 def process_scene(item: dict, loc: dict, args) -> dict | None:
     start = dt.datetime.fromisoformat(item["start"].replace("Z", "")).replace(microsecond=0)
     date = start.strftime("%Y%m%d")
-    marker = DONE / args.location / f"{date}.done"
-    if marker.exists():
+    marker = DONE / args.location / f"{date}.v2.done"
+    marker_raw = DONE / args.location / f"{date}.v2.raw.done"
+    if marker.exists() or (args.no_slc and marker_raw.exists()):
         return {"date": date, "skipped": True}
     wid = threading.current_thread().name
     stats = {"date": date, "slc_gb": 0.0, "raw_gb": 0.0}
@@ -148,7 +150,7 @@ def process_scene(item: dict, loc: dict, args) -> dict | None:
         time.sleep(30)
     try:
         # ---- RAW ----
-        if not args.no_raw and not (OUT_RAW / f"{date}.json").exists():
+        if not args.no_raw and not ((OUT_RAW / f"{date}.json").exists() and (OUT_ECHO / f"{date}.npz").exists()):
             setw("RAW: пошук")
             prod = best_product("IW_RAW_", loc, start)
             if prod is None:
@@ -167,6 +169,8 @@ def process_scene(item: dict, loc: dict, args) -> dict | None:
                     setw("RAW: аналіз")
                     rows, specs = raw_noise_features(dest)
                     OUT_RAW.mkdir(parents=True, exist_ok=True)
+                    OUT_ECHO.mkdir(parents=True, exist_ok=True)
+                    np.savez_compressed(OUT_ECHO / f"{date}.npz", **raw_echo_features(dest))
                     np.savez_compressed(OUT_RAW / f"{date}.npz", spec=specs)
                     (OUT_RAW / f"{date}.json").write_text(json.dumps({"scene": prod.name, "rows": rows}, ensure_ascii=False), encoding="utf-8")
                     stats["raw_gb"] = round(int(n["ContentLength"]) / 1e9, 2)
@@ -203,9 +207,12 @@ def process_scene(item: dict, loc: dict, args) -> dict | None:
                 stats["slc_gb"] = round(tot / 1e9, 2)
                 if not args.keep and not reuse:
                     shutil.rmtree(base, ignore_errors=True)
-        if not (args.no_raw or args.no_slc):  # часткові прогони готовою сценою не вважаємо
+        if not args.no_raw and not args.no_slc:
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.write_text(json.dumps(stats), encoding="utf-8")
+        elif not args.no_raw and args.no_slc:   # режим «лише RAW»
+            marker_raw.parent.mkdir(parents=True, exist_ok=True)
+            marker_raw.write_text(json.dumps(stats), encoding="utf-8")
         return stats
     except Exception as e:  # noqa: BLE001
         with lock:
