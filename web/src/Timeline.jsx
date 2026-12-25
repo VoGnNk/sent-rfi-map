@@ -1,178 +1,95 @@
+import { EN, tr } from "./i18n.js";
 import { useEffect, useRef, useState } from "react";
-import { SAT_COLOR, fmt } from "./insights.js";
+import { SAT_COLOR, day, fmt, nice, strikeNear } from "./insights.js";
+import { Term } from "./terms.jsx";
 
-const MON = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"];
-const DAY = 86400000;
+const MON = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"];
+const DAY = 864e5;
 
-// Ширина елемента в реальних пікселях: графік малюється саме в ній, тож шрифти не стискаються разом із вікном.
-function useWidth(ref, fallback) {
+// Ширина елемента в пікселях: графік малюється в ній, тож підписи не стискаються.
+export function useWidth(fallback = 800) {
+  const ref = useRef(null);
   const [w, setW] = useState(fallback);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setW(Math.max(320, Math.floor(el.clientWidth))));
-    ro.observe(el);
-    setW(Math.max(320, Math.floor(el.clientWidth)));
+    const f = () => setW(Math.max(280, Math.floor(el.clientWidth)));
+    const ro = new ResizeObserver(f);
+    ro.observe(el); f();
     return () => ro.disconnect();
-  }, [ref]);
-  return w;
+  }, []);
+  return [ref, w];
 }
 
-// Вісь часу двома окремими рядками: місяці (з кроком, який підбирається під ширину) і роки.
-function timeAxis(t0, t1, x, fs, W, L, R) {
-  const innerW = W - L - R;
-  const pxPerMonth = innerW / Math.max((t1 - t0) / (30.44 * DAY), 0.5);
-  const need = fs * 3.4;
-  const step = [1, 2, 3, 6, 12].find((s) => s * pxPerMonth >= need) ?? 12;
-  const months = [];
-  const d0 = new Date(t0);
-  let y = d0.getUTCFullYear(), m = d0.getUTCMonth();
+export function months(t0, t1, pxPerMonth, need = 40) {
+  const step = [1, 2, 3, 6, 12].find((s) => s * pxPerMonth >= need) ?? 12, out = [];
+  const d = new Date(t0);
+  let y = d.getUTCFullYear(), m = d.getUTCMonth();
   for (;;) {
     const t = Date.UTC(y, m, 1);
-    if (t > t1) break;
-    if (t >= t0) months.push({ t, y, m, label: m % step === 0 });
-    m += 1;
-    if (m > 11) { m = 0; y += 1; }
+    if (t > t1) return out;
+    if (t >= t0 && m % step === 0) out.push({ t, label: m === 0 || !out.length ? `${MON[m]} ${y}` : MON[m], year: m === 0 });
+    if (++m > 11) { m = 0; y++; }
   }
-  const years = [];
-  for (let yy = d0.getUTCFullYear(); yy <= new Date(t1).getUTCFullYear(); yy++) {
-    const a = Math.max(Date.UTC(yy, 0, 1), t0), b = Math.min(Date.UTC(yy + 1, 0, 1), t1);
-    years.push({ y: yy, a: x(a), b: x(b), start: Date.UTC(yy, 0, 1) });
-  }
-  return { months, years };
 }
 
-// Ряд у часі. Клік по порожньому місцю графіка (чи кнопка «збільшити») відкриває його на весь екран;
-// клік по точці вибирає знімок.
-function Chart({ items, events, sel, onSelect, H, fs, onBackgroundClick }) {
-  const box = useRef(null);
-  const W = useWidth(box, 900);
-  const L = 50, R = 16, T = 32, B = 84;
-  const ts = items.map((i) => Date.parse(i.start));
-  const t0 = Math.min(...ts), t1 = Math.max(...ts);
-  const vmax = Math.max(1, ...items.map((i) => i.window.mean_excess ?? 0)) * 1.1;
-  const x = (t) => L + (t1 > t0 ? ((t - t0) / (t1 - t0)) * (W - L - R) : 0);
-  const y = (v) => H - B - (v / vmax) * (H - T - B);
-  const { months, years } = timeAxis(t0, t1, x, fs, W, L, R);
-  const ticks = [0, 2, 4, 6, 8, 10, 15, 20].filter((v) => v <= vmax);
-  const bw = Math.min(10, Math.max(2, ((W - L - R) / Math.max((t1 - t0) / DAY, 1)) * 1.2));
-  const yMonth = H - B + 40, yYear = H - B + 64;
-  const sk = sel ?? -1;
-  return (
-    <div ref={box} style={{ width: "100%" }}>
-      <svg width={W} height={H} className="chart" role="img" aria-label="Перевищення шуму у часі" onClick={onBackgroundClick}>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="gridl" />
-            <text x={L - 6} y={y(v) + 4} fontSize={fs} textAnchor="end" className="axis">{v}</text>
-          </g>
-        ))}
-        {months.map((mo) => (
-          <g key={mo.t}>
-            <line x1={x(mo.t)} x2={x(mo.t)} y1={T} y2={H - B} className={mo.m === 0 ? "gridy" : "gridm"} />
-            {mo.label && (
-              <>
-                <line x1={x(mo.t)} x2={x(mo.t)} y1={H - B + 26} y2={H - B + 31} className="tick" />
-                <text x={x(mo.t)} y={yMonth} fontSize={fs} textAnchor="middle" className="axis">{MON[mo.m]}</text>
-              </>
-            )}
-          </g>
-        ))}
-        {years.map((yr) => (
-          <g key={yr.y}>
-            <line x1={Math.max(yr.a, L)} x2={Math.max(yr.a, L)} y1={H - B + 46} y2={H - B + 72} className="gridy" />
-            {yr.b - yr.a > fs * 3.2 && (
-              <text x={(yr.a + yr.b) / 2} y={yYear} fontSize={fs + 1} fontWeight="700" textAnchor="middle" className="axis">{yr.y}</text>
-            )}
-          </g>
-        ))}
-        {/* смуга FIRMS (оранжеві прямокутники) під графіком */}
-        <text x={L - 6} y={H - B + 17} fontSize={fs - 1} textAnchor="end" fill="#ff9d2e">FIRMS</text>
-        {(events?.firms_daily ?? []).map((d) => {
-          const t = Date.parse(d.date);
-          return t >= t0 && t <= t1 ? (
-            <rect key={`f${d.date}`} x={x(t) - bw / 2} y={H - B + 4} width={bw} height={18} fill="#ff9d2e" opacity={d.frp_max > 50 ? 1 : 0.7}>
-              <title>{`FIRMS ${d.date}: детекцій ${d.n}, макс. потужність ${d.frp_max} МВт`}</title>
-            </rect>
-          ) : null;
-        })}
-        {/* ACLED (трикутники) угорі */}
-        {(events?.acled ?? []).length > 0 && <text x={L - 6} y={T - 12} fontSize={fs - 1} textAnchor="end" fill="#222">ACLED</text>}
-        {(events?.acled ?? []).map((e) => {
-          const t = Date.parse(e.date);
-          return t >= t0 && t <= t1 ? (
-            <path key={`a${e.id}`} d={`M${x(t) - 6},${T - 6} L${x(t) + 6},${T - 6} L${x(t)},${T - 18} Z`} fill="#222">
-              <title>{`ACLED ${e.date}: ${e.type} / ${e.sub}, ${e.dist_km} км від точки`}</title>
-            </path>
-          ) : null;
-        })}
-        <polyline fill="none" stroke="#9a9a9a" strokeWidth="1.2" points={items.map((i, k) => `${x(ts[k])},${y(i.window.mean_excess ?? 0)}`).join(" ")} />
-        {items.map((i, k) => (
-          <circle
-            key={i.id} cx={x(ts[k])} cy={y(i.window.mean_excess ?? 0)} r={k === sk ? 8 : 5}
-            fill={SAT_COLOR[i.sat] ?? "#999"} stroke={k === sk ? "#000" : "#fff"} strokeWidth="2"
-            style={{ cursor: "pointer" }}
-            onClick={(e) => { e.stopPropagation(); onSelect(k); }}
-          >
-            <title>{`${i.start.slice(0, 10)} ${i.sat}: ${fmt(i.window.mean_excess)} дБ`}</title>
-          </circle>
-        ))}
-        {sk >= 0 && items[sk] && (() => {
-          const cx = x(ts[sk]);
-          const txt = items[sk].start.slice(0, 10);
-          const anchor = cx > W - 90 ? "end" : cx < L + 60 ? "start" : "middle";
-          return <text x={cx} y={Math.max(T + 4, y(items[sk].window.mean_excess ?? 0) - 14)} fontSize={fs} fontWeight="700" textAnchor={anchor} className="axis">{txt}</text>;
-        })()}
-        <text x="4" y={T + 12} fontSize={fs} className="axis">дБ</text>
-      </svg>
-    </div>
-  );
-}
-
-export default function Timeline({ items, events, sel, onSelect }) {
-  const [big, setBig] = useState(false);
-  useEffect(() => {
-    if (!big) return;
-    const onKey = (e) => e.key === "Escape" && setBig(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [big]);
+export default function Timeline({ items, events, strikes, sel, onSelect }) {
+  const [box, W] = useWidth();
+  const [hov, setHov] = useState(null);
   if (items.length < 2) return null;
-  const legend = (
-    <p className="muted legend">
-      {["S1A", "S1C", "S1D"].map((s) => <span key={s} style={{ color: SAT_COLOR[s] }}>● {s}</span>)}
-      {events && (
-        <>
-          <span style={{ color: "#ff9d2e" }}>▮ NASA FIRMS: дні з тепловими аномаліями в радіусі {events.firms_radius_km} км</span>
-          <span style={{ color: "#222" }}>▲ ACLED: бойові події в радіусі {events.acled_radius_km} км</span>
-        </>
-      )}
-    </p>
-  );
-  const bigH = Math.max(380, Math.min(620, (typeof window !== "undefined" ? window.innerHeight : 800) - 230));
+  const H = 300, L = 34, R = 14, T = 34, B = 64;
+  const ts = items.map((i) => Date.parse(i.start)), t0 = ts[0] - 6 * DAY, t1 = Math.max(ts[ts.length - 1], ...(strikes ?? []).map((s) => Date.parse(s.night))) + 6 * DAY;
+  const vmax = Math.max(5, ...items.map((i) => i.window.mean_excess ?? 0)) * 1.08;
+  const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), y = (v) => H - B - (v / vmax) * (H - T - B);
+  const mo = months(t0, t1, (W - L - R) / ((t1 - t0) / (30.44 * DAY)), 46);
+  const nearest = (e) => {
+    const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left;
+    let k = 0;
+    ts.forEach((t, i) => { if (Math.abs(x(t) - px) < Math.abs(x(ts[k]) - px)) k = i; });
+    return k;
+  };
+  const show = hov ?? sel, it = items[show], cx = x(ts[show]), cy = y(it.window.mean_excess ?? 0);
+  const label = `${nice(day(it))}, ${it.sat}: ${fmt(it.window.mean_excess)} ${tr("дБ", "dB")}`;
+  const near = strikeNear(it, strikes);
+  const acled = strikes?.length ? [] : (events?.acled ?? []).filter((e) => Date.parse(e.date) >= t0 && Date.parse(e.date) <= t1);
   return (
-    <section className="card">
-      <div className="cardhead">
-        <h2>Ряд у часі</h2>
-        <button className="ghost" onClick={() => setBig(true)} title="Відкрити на весь екран">⤢ збільшити</button>
+    <section className="block" data-tour="timeline">
+      <h2>{tr("Як змінювалося перевищення", "How the excess changed")}</h2>
+      <p className="sub">{tr("Кожна точка це один знімок. Що вище точка, то сильніше засвічено ділянку. Натисніть, щоб відкрити знімок.", "Each dot is one image. The higher the dot, the more the area is lit up. Click to open the image.")}</p>
+      <p className="readout">{label}{near && `. ${near.hit ? tr("Удар по мосту", "Strike on the bridge") : tr("Атака поруч", "Attack nearby")}, ${tr("ніч на", "night into")} ${nice(near.night)}`}</p>
+      <div ref={box} className="chartbox">
+        <svg width={W} height={H} role="img" aria-label={tr("Перевищення на кожному знімку в часі", "Excess in each image over time")}
+             onMouseMove={(e) => setHov(nearest(e))} onMouseLeave={() => setHov(null)} onClick={(e) => onSelect(nearest(e))} style={{ cursor: "pointer" }}>
+          {[0, 2, 4, 6, 8, 10, 15].filter((v) => v < vmax).map((v) => (
+            <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v ? "grid" : "base"} /><text x={L - 7} y={y(v) + 4} textAnchor="end">{v}</text></g>
+          ))}
+          <text x={2} y={T - 16}>{tr("дБ", "dB")}</text>
+          {mo.map((m) => <g key={m.t}><line x1={x(m.t)} x2={x(m.t)} y1={H - B} y2={H - B + 6} className="base" /><text x={x(m.t)} y={H - B + 20} textAnchor="middle" fontWeight={m.year ? 700 : 400}>{m.label}</text></g>)}
+          {(strikes ?? []).map((s) => {
+            const sx = x(Date.parse(s.night));
+            return (
+              <g key={s.night} className={s.hit ? "strike hit" : "strike"}>
+                <line x1={sx} x2={sx} y1={T - 8} y2={H - B} />
+                <path d={`M${sx - 5},${T - 18}h10l-5,10z`} />
+              </g>
+            );
+          })}
+          {acled.map((e) => { const ax = x(Date.parse(e.date)); return <path key={e.id} d={`M${ax - 5},${T - 18}h10l-5,10z`} fill="#7d8990"><title>{`${nice(e.date)}, ${fmt(e.dist_km, 0)} ${tr("км від місця", "km from the place")}`}</title></path>; })}
+          {(events?.firms_daily ?? []).map((d) => {
+            const t = Date.parse(d.date);
+            return t >= t0 && t <= t1 ? <rect key={d.date} x={x(t) - 1.5} y={H - 24} width="3" height="14" className="fire"><title>{`${nice(d.date)}: ${tr("теплових точок", "heat points")} ${d.n}`}</title></rect> : null;
+          })}
+          <polyline className="trend" points={items.map((i, k) => `${x(ts[k])},${y(i.window.mean_excess ?? 0)}`).join(" ")} />
+          {items.map((i, k) => <circle key={i.id} cx={x(ts[k])} cy={y(i.window.mean_excess ?? 0)} r={k === sel ? 7 : 4.5} fill={SAT_COLOR[i.sat] ?? "#777"} className={k === sel ? "cur" : "dot"} />)}
+          {hov !== null && hov !== sel && <circle cx={cx} cy={cy} r="8" className="ring" />}
+        </svg>
       </div>
-      <Chart items={items} events={events} sel={sel} onSelect={onSelect} H={310} fs={12}
-             onBackgroundClick={() => setBig(true)} />
-      {legend}
-      <p className="muted">Клік по точці відкриває знімок, клік по порожньому місцю збільшує графік. {events?.acled_note}</p>
-      {big && (
-        <div className="modal" onClick={() => setBig(false)}>
-          <div className="modalbody" onClick={(e) => e.stopPropagation()}>
-            <div className="cardhead">
-              <h2>Ряд у часі</h2>
-              <button className="ghost" onClick={() => setBig(false)}>✕ закрити (Esc)</button>
-            </div>
-            <Chart items={items} events={events} sel={sel} onSelect={onSelect} H={bigH} fs={14}
-                   onBackgroundClick={() => {}} />
-            {legend}
-          </div>
-        </div>
-      )}
+      <ul className="legend">
+        {[...new Set(items.map((i) => i.sat))].sort().map((s) => <li key={s}><i className="dotk" style={{ background: SAT_COLOR[s] }} />{s}</li>)}
+        {strikes?.length > 0 && <><li><i className="trik hit" />{tr("удар по мосту підтверджено", "confirmed strike on the bridge")}</li><li><i className="trik" />{tr("атака поруч", "attack nearby")}</li></>}
+        {events && <li><i className="firek" /><Term k="firms">{tr("теплові точки NASA", "NASA heat points")}</Term>&nbsp;{tr("до", "within")} {events.firms_radius_km} {tr("км", "km")}</li>}
+        {acled.length > 0 && <li><i className="trik" /><Term k="acled">{tr("воєнні події ACLED", "ACLED conflict events")}</Term></li>}
+      </ul>
     </section>
   );
 }

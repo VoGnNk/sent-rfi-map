@@ -1,54 +1,88 @@
-// Терміни: один словник для підказок над словами в тексті й для згорнутого списку «Терміни».
+// Словник: підказки над словами (клік або наведення) і сторінка «Словник».
+import { EN, tr } from "./i18n.js";
+import { useEffect, useRef, useState } from "react";
 
-export const TERMS = {
-  db: ["дБ (децибел)", "Логарифмічна одиниця відношення потужностей. +3 дБ це удвічі більше потужності, +10 дБ у десять разів."],
-  floor: ["Шумове дно", "Найтемніший рівень сигналу на знімку (10-й перцентиль) у кожній смузі уздовж орбіти. Над морем чи в тіні це рівень шуму приймача."],
-  excess: ["Перевищення", "На скільки шумове дно в смузі вище за спокійний рівень поруч уздовж орбіти. Завада додає потужності, дно піднімається, і на знімку з'являються широкі яскраві смуги (червоний шар)."],
-  window: ["Вікно", "Квадрат 40×40 км навколо точки, для якого рахуються числа."],
-  scene: ["Сцена", "Весь знімок супутника, приблизно 250×170 км."],
-  frac: ["Частка вікна понад 3 / 6 дБ", "Яка частина вікна має перевищення понад 3 чи 6 дБ, тобто помітну чи сильну заваду."],
-  kl: ["KL-дивергенція (звіт ESA)", "Міра відмінності розподілу шуму в даних від очікуваного. Чим більше число, тим сильніше відхилення. Порогів ESA в документації не знайдено, тому число корисне лише для порівняння знімків."],
-  ratio: ["Відношення потужностей у смузі до поза смугою (ESA)", "Порівняння потужності всередині робочої смуги радара і поза нею. Зовнішня завада піднімає це відношення. Одиниць і порогів у документації теж немає."],
-  esa: ["Звіт ESA", "Оцінка завад, яку сам супутник Sentinel-1 записує під час зйомки. Незалежна від нашого методу."],
-  vv: ["VV", "Поляризація знімка (передавання й приймання по вертикалі), яку ми використовуємо."],
-  sat: ["S1A / S1C / S1D", "Супутники Sentinel-1. Кожен має трохи свій власний шум, тому справедливо порівнювати знімки одного й того ж супутника."],
-  track: ["Трек", "Повторюваний шлях супутника над землею: той самий супутник і та сама відносна орбіта (кожні 12 днів). Знімки одного треку зроблені з однакової геометрії, тому їх можна порівнювати «місце до місця»."],
-  median: ["Медіана", "Середнє значення, стійке до викидів: половина знімків вище, половина нижче. Одиничний сплеск перешкоди її не зсуває."],
-  static: ["Статика місця", "Звичайний надлишок для цього місця на цьому треку (медіана за всі знімки треку в комірці 0.1°). Це поверхня (море, суша), кут падіння, повторюваний апаратний візерунок, а також перешкода, що тримається постійно."],
-  clean: ["Очищений шар", "Сирий надлишок мінус статика місця. Лишається те, що змінилося саме в цей день порівняно зі звичайним для цього місця й треку."],
-  wind: ["Вітер і опади", "Вітер на 10 м (м/с) і опади за 3 години до зйомки з реаналізу ERA5 (Open-Meteo). Вітер і дощ над морем теж змінюють «шумове дно», тому ми перевіряємо, чи не вони пояснюють надлишок."],
-  stripe: ["Смуга", "Підвищення шумового дна на всю ширину знімка по дальності, довжиною кілька км вздовж орбіти. Так виглядає імпульсна завада від наземного передавача. Пляма (локальне підвищення) може бути і рельєфом чи морем."],
-  stack: ["Стек знімків", "Усі знімки точки з однаковою геометрією зйомки (той самий напрям проходу й позиція точки в смузі), вирівняні на північ угорі. Для кожного пікселя знаходимо його найчистіший рівень: 2-й перцентиль у часі (майже мінімум). Перевищення це знімок мінус цей рівень."],
-  firms: ["FIRMS", "NASA: теплові аномалії з супутника (VIIRS), тобто пожежі, вибухи, факели. Потужність у МВт."],
-  acled: ["ACLED", "База бойових подій із датою, координатами і джерелом. Безкоштовний доступ має затримку 12 місяців."],
+const TERMS_UK = {
+  rfi: ["Радіозавада", "Чужий радіосигнал, який супутник приймає разом із власним відлунням. На знімку це світлі смуги або пелена."],
+  sar: ["Радарний знімок", "Супутник сам світить радіохвилею на землю і записує відлуння. Тому бачить уночі й крізь хмари. Світле сильно відбиває (мости, судна, міста), темне слабко (спокійна вода)."],
+  db: ["дБ (децибел)", "Шкала, що показує, у скільки разів щось сильніше. +3 дБ удвічі, +10 дБ у 10 разів, +20 дБ у 100 разів."],
+  excess: ["Перевищення", "На скільки найтемніші місця знімка світліші за спокійний рівень поруч. Завада додає потужності скрізь, тож навіть темна вода світлішає."],
+  window: ["Ділянка навколо місця", "Квадрат 40 на 40 км. Саме його показано на знімку, і для нього рахується число."],
+  share3: ["Частка ділянки понад 3 дБ", "Яка частина квадрата помітно засвічена, тобто щонайменше вдвічі сильніша за спокійний рівень."],
+  sat: ["S1A, S1C, S1D", "Три супутники Sentinel-1 Європейської космічної агенції. У кожного трохи свій власний шум, тому найчесніше порівнювати знімки одного супутника."],
+  raw: ["Сирий запис", "Те, що антена прийняла до перетворення на картинку. Приблизно 28 секунд прольоту. Лише в ньому видно форму й частоту чужого сигналу."],
+  swath: ["Смуги зйомки 1, 2, 3", "Супутник знімає територію трьома паралельними смугами, кожна близько 80 км завширшки, і швидко перемикається між ними. Сигнал в одній смузі й тиша в іншій означають, що джерело освітлює антену лише під певним кутом."],
+  mhz: ["МГц і ГГц", "Частота: мільйони й мільярди коливань за секунду. Sentinel-1 працює біля 5405 МГц, це 5,405 ГГц."],
+  spectro: ["Спектрограма", "Картинка сигналу: зліва направо час, знизу вгору частота, світле означає сильно. Тут уся ширина менша за пів тисячної секунди."],
+  noise: ["Суцільний шум", "Приймач засвічено рівномірно на всіх частотах, без жодного малюнка. Так працює шумова завада, але так само виглядає й суміш багатьох сигналів."],
+  sweep: ["Бігуча частота (свип)", "Передавач безперервно водить частоту вгору й униз. На спектрограмі це зигзаг. Так роблять прості глушники й деякі радари безперервного випромінювання."],
+  cw: ["Стала частота", "Вузька лінія: передавач стоїть на одній частоті."],
+  pulse: ["Радарний імпульс", "Короткий сплеск у десятки мікросекунд, після якого тиша. Так випромінюють звичайні імпульсні радари."],
+  esa: ["Звіт ESA", "Оцінка завад, яку Європейська космічна агенція додає до кожного знімка. Вона не залежить від наших розрахунків."],
+  firms: ["NASA FIRMS", "Карта теплових аномалій із супутників: пожежі, вибухи, факели на заводах."],
+  acled: ["ACLED", "Міжнародна база воєнних подій. Безкоштовний доступ показує події, старші за рік."],
+  wind: ["Вітер і дощ", "Хвилі світлішають на радарі. Сильний вітер може підняти число без жодної завади, тому погоду варто перевіряти."],
+  pval: ["Імовірність випадковості (p)", "Як часто така сама різниця вийшла б, якби дати ударів розкидати навмання. Менше 0,05 зазвичай вважають помітним."],
+  reb: ["РЕБ", "Радіоелектронна боротьба: навмисне глушіння зв'язку, навігації чи радарів."],
 };
+
+const TERMS_EN = {
+  rfi: ["Radio interference", "A foreign radio signal the satellite receives together with its own echo. In the image it shows as bright stripes or haze."],
+  sar: ["Radar image", "The satellite lights up the ground with radio waves and records the echo, so it sees at night and through clouds. Strong reflectors look bright (bridges, ships, cities), weak ones dark (calm water)."],
+  db: ["dB (decibel)", "A scale showing how many times stronger something is. +3 dB is twice, +10 dB is 10 times, +20 dB is 100 times."],
+  excess: ["Excess", "How much brighter the darkest parts of the image are than the calm level nearby. Interference adds power everywhere, so even dark water gets brighter."],
+  window: ["Area around the place", "A 40 by 40 km square. This is what the image shows and what the number is calculated for."],
+  share3: ["Share of the area above 3 dB", "How much of the square is visibly lit up, meaning at least twice as strong as the calm level."],
+  sat: ["S1A, S1C, S1D", "Three Sentinel-1 satellites of the European Space Agency. Each has slightly different noise of its own, so it is fairest to compare images from the same satellite."],
+  raw: ["Raw recording", "What the antenna received before it was turned into an image, about 28 seconds of flight. Only here can you see the shape and frequency of a foreign signal."],
+  swath: ["Swaths 1, 2, 3", "The satellite images the ground in three parallel swaths, each about 80 km wide, and switches between them quickly. A signal in one swath and silence in another mean the source reaches the antenna only at a certain angle."],
+  mhz: ["MHz and GHz", "Frequency: millions and billions of oscillations per second. Sentinel-1 works near 5405 MHz, which is 5.405 GHz."],
+  spectro: ["Spectrogram", "A picture of a signal: time runs left to right, frequency bottom to top, and bright means strong. Here the full width is less than half a thousandth of a second."],
+  noise: ["Broadband noise", "The receiver is lit up evenly at all frequencies, with no pattern. Noise jamming looks like this, but so does a mix of many signals."],
+  sweep: ["Sweeping frequency (sweep)", "The transmitter keeps moving its frequency up and down, which draws a zigzag on a spectrogram. Simple jammers and some continuous-wave radars do this."],
+  cw: ["Steady frequency", "A narrow line: the transmitter stays on one frequency."],
+  pulse: ["Radar pulse", "A short burst of tens of microseconds followed by silence. Ordinary pulsed radars transmit this way."],
+  esa: ["ESA report", "An interference estimate the European Space Agency attaches to each image. It does not depend on our calculations."],
+  firms: ["NASA FIRMS", "A map of heat anomalies seen by satellites: fires, explosions, gas flares at plants."],
+  acled: ["ACLED", "An international database of conflict events. Free access covers events older than one year."],
+  wind: ["Wind and rain", "Waves look brighter on radar. Strong wind can raise the number with no interference at all, so the weather is worth checking."],
+  pval: ["Chance of coincidence (p)", "How often the same difference would appear if the strike dates were scattered at random. Below 0.05 is usually considered noticeable."],
+  reb: ["Electronic warfare", "Deliberate jamming of communications, navigation or radars."],
+};
+export const TERMS = EN ? TERMS_EN : TERMS_UK;
 
 export function Term({ k, children }) {
   const t = TERMS[k];
+  const [pos, setPos] = useState(null);
+  const ref = useRef(null);
+  const open = () => {
+    const r = ref.current.getBoundingClientRect();
+    const w = Math.min(320, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+    const up = r.top > 190;
+    setPos({ left, width: w, ...(up ? { bottom: window.innerHeight - r.top + 8 } : { top: r.bottom + 8 }) });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    window.addEventListener("scroll", close, true);
+    return () => window.removeEventListener("scroll", close, true);
+  }, [pos]);
   return (
-    <span className="tip" tabIndex={0} data-tip={t ? `${t[0]}: ${t[1]}` : ""}>
-      {children}
-    </span>
-  );
-}
-
-export function Tip({ text, children, className = "" }) {
-  return (
-    <span className={`tip ${className}`} tabIndex={0} data-tip={text}>
-      {children}
+    <span className="term" ref={ref} tabIndex={0} role="button" aria-label={`${t[0]}: ${t[1]}`}
+          onMouseEnter={open} onMouseLeave={() => setPos(null)} onFocus={open} onBlur={() => setPos(null)} onClick={open}>
+      {children ?? t[0]}
+      {pos && <span className="termbox" style={pos}><b>{t[0]}</b>{t[1]}</span>}
     </span>
   );
 }
 
 export function Glossary() {
   return (
-    <details className="card gloss">
-      <summary>Терміни</summary>
-      <dl>
-        {Object.values(TERMS).map(([t, d]) => (
-          <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
-        ))}
-      </dl>
-    </details>
+    <section className="page glossary">
+      <h1>{tr("Словник", "Glossary")}</h1>
+      <p className="lead">{tr("Ці слова на сайті підкреслено крапками. Натисніть на слово, і пояснення з'явиться поруч.", "These words have a dotted underline across the site. Click one and the explanation appears next to it.")}</p>
+      <dl data-tour="terms">{Object.entries(TERMS).map(([k, [t, d]]) => <div key={k}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </section>
   );
 }

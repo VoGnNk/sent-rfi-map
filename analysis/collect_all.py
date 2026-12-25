@@ -77,7 +77,10 @@ def best_product(token: str, loc: dict, scene_start: dt.datetime):
     """Продукт заданого типу, що найбільше перекриває 25-секундну сцену."""
     s, t = sess()
     d0 = scene_start.date()
-    prods = search(s, (loc["lon"] - .03, loc["lat"] - .03, loc["lon"] + .03, loc["lat"] + .03), d0, d0 + dt.timedelta(days=1), 20, token)
+    for m in (.03, .3):   # контур RAW інколи трохи не доходить до самої точки: тоді шукаємо ширше
+        prods = search(s, (loc["lon"] - m, loc["lat"] - m, loc["lon"] + m, loc["lat"] + m), d0, d0 + dt.timedelta(days=1), 20, token)
+        if prods:
+            break
     a0, a1 = scene_start, scene_start + dt.timedelta(seconds=25)
     best, bo = None, -1.0
     for p in prods:

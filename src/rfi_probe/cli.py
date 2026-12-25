@@ -295,7 +295,7 @@ def cmd_fetch_weather(_: argparse.Namespace) -> int:
     out = root / "weather"
     out.mkdir(parents=True, exist_ok=True)
     session = new_session()
-    last_ok = date.today() - timedelta(days=7)  # архів ERA5 відстає на кілька днів
+    last_ok = date.today() - timedelta(days=3)  # архів Open-Meteo відстає на 2-3 дні
     for loc in load_locations():
         idx = root / "images" / loc.id / "index.json"
         if not idx.is_file():

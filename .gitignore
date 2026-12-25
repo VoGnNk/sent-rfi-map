@@ -27,3 +27,8 @@ Thumbs.db
 .idea/
 .vscode/
 web/public/data/
+
+# Telegram: сесія дає доступ до акаунта
+data/telegram/
+*.session
+*.session-journal

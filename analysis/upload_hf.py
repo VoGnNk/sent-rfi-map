@@ -1,4 +1,4 @@
-"""Завантажує дані сайту (web/public/data: scenes.json, images/, events/, weather/) у датасет Hugging Face.
+"""Завантажує дані сайту (web/public/data: scenes.json, images/, events/, weather/, raw/, signals/, strikes/) у датасет Hugging Face.
 
 Токен береться зі змінної середовища HF_TOKEN (її не друкуємо). Без --go лише показує, що буде завантажено.
 Структура в репозиторії збігається з web/public/data, тож базовий адрес для сайту:
@@ -41,7 +41,7 @@ def main() -> None:
     api.create_repo(a.repo, repo_type="dataset", exist_ok=True)
     # Окремий коміт на кожну папку (images по точках): менші пачки, при збої повтор пропустить уже завантажене.
     parts = [(SRC / "images" / d.name, f"images/{d.name}") for d in sorted((SRC / "images").iterdir()) if d.is_dir()]
-    parts += [(SRC / n, n) for n in ("events", "weather")]
+    parts += [(SRC / n, n) for n in ("events", "weather", "raw", "signals", "strikes") if (SRC / n).is_dir()]
     for i, (folder, dest) in enumerate(parts, 1):
         for attempt in range(4):
             try:

@@ -1,230 +1,127 @@
-import { DATA } from "./dataUrl.js";
+import { placeName, strikeKind, tr } from "./i18n.js";
 import { useEffect, useMemo, useState } from "react";
+import { DATA } from "./dataUrl.js";
 import Compare from "./Compare.jsx";
+import FullAnalysis from "./FullAnalysis.jsx";
 import SarImage, { preload } from "./SarImage.jsx";
 import Timeline from "./Timeline.jsx";
-import { Glossary, Term, Tip } from "./terms.jsx";
-import { day, fmt, level, pct, verdict } from "./insights.js";
+import { Term } from "./terms.jsx";
+import { KINDS, KIND_KEYS, SAT_COLOR, day, fmt, hhmm, level, nice, pct, rank, shots, strikeNear, times } from "./insights.js";
 
-const BASE = `${DATA}images/`;
-const FRAME_MS = 1600; // пауза між кадрами при відтворенні
+const FRAME_MS = 1600;
+const getJson = (path) => fetch(`${DATA}${path}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-export default function ImageView({ locations }) {
-  const [indexes, setIndexes] = useState({});
-  const [loc, setLoc] = useState(null);
-  const [sel, setSel] = useState(null);
-  const [overlay, setOverlay] = useState(false); // шар перешкод вимкнений за замовчуванням
-  const [opacity, setOpacity] = useState(0.9);
+export default function ImageView({ points }) {
+  const [loc, setLoc] = useState(points[0].id);
+  const [idx, setIdx] = useState(null);
+  const [extra, setExtra] = useState({}); // events, weather, strikes, raw
+  const [sel, setSel] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [events, setEvents] = useState(null);
-  const [shown, setShown] = useState(null); // id знімка, який зараз справді намальовано
-  const [weather, setWeather] = useState(null);
+  const [shown, setShown] = useState(null);
+  const [full, setFull] = useState(false);
+  const [err, setErr] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const found = {};
-      for (const l of locations) {
-        try {
-          const r = await fetch(`${BASE}${l.id}/index.json`);
-          if (!r.ok) continue;
-          const j = await r.json();
-          if (Array.isArray(j.items) && j.items.length) found[l.id] = j;
-        } catch {
-          /* немає даних для точки */
-        }
-      }
+    setErr(false); setPlaying(false);
+    getJson(`images/${loc}/index.json`).then((j) => {
       if (!alive) return;
-      setIndexes(found);
-      const first = Object.keys(found)[0];
-      if (first) {
-        setLoc(first);
-        setSel(found[first].items.length - 1);
-      }
-    })();
-    return () => { alive = false; };
-  }, [locations]);
-
-  useEffect(() => {
-    setEvents(null);
-    if (!loc) return;
-    let alive = true;
-    fetch(`${DATA}events/${loc}.json`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => alive && setEvents(j && Array.isArray(j.firms_daily) ? j : null))
-      .catch(() => {});
+      if (!j?.items?.length) { setErr(true); return; }
+      setExtra({}); setIdx(j); setSel(j.items.length - 1);
+      Promise.all([getJson(`events/${loc}.json`), getJson(`weather/${loc}.json`),
+        // удари й сирий запис зібрано лише для моста
+        loc === "kerch_bridge" ? getJson(`strikes/${loc}.json`) : null, loc === "kerch_bridge" ? getJson(`raw/${loc}/summary.json`) : null])
+        .then(([events, weather, strikes, raw]) => alive && setExtra({ events, weather: weather?.by_scene, strikes: strikes?.items, raw }));
+    });
     return () => { alive = false; };
   }, [loc]);
 
-  useEffect(() => {
-    setWeather(null);
-    if (!loc) return;
-    let alive = true;
-    fetch(`${DATA}weather/${loc}.json`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => alive && setWeather(j && j.by_scene ? j.by_scene : null))
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [loc]);
+  const items = idx?.items ?? [], n = items.length, item = items[sel];
+  const src = (it) => `${DATA}images/${idx.location}/${it.image}`;
+  const go = (k) => { setPlaying(false); setSel((k + n) % n); };
 
-  const idx = loc ? indexes[loc] : null;
-  const n = idx ? idx.items.length : 0;
-
-  // Відтворення: наступний знімок лише після того, як поточний намальовано, і з паузою вибраної довжини.
-  const curId = idx && sel !== null ? idx.items[sel].id : null;
   useEffect(() => {
-    if (!playing || !n || curId === null || shown !== curId) return;
-    const t = setTimeout(() => setSel((s) => (s === null ? 0 : (s + 1) % n)), FRAME_MS);
+    if (!playing || !item || shown !== item.id) return;
+    const t = setTimeout(() => setSel((s) => (s + 1) % n), FRAME_MS);
     return () => clearTimeout(t);
-  }, [playing, n, shown, curId]);
+  }, [playing, n, shown, item]);
+  useEffect(() => { if (item) for (let k = 1; k <= 3; k++) preload(src(items[(sel + k) % n])); }, [idx, sel]); // eslint-disable-line
 
-  // Підвантажуємо наступні кадри наперед (знімок і червоний шар разом).
-  useEffect(() => {
-    if (!idx || sel === null) return;
-    for (let k = 1; k <= 3; k++) {
-      const it = idx.items[(sel + k) % n];
-      preload(`${BASE}${idx.location}/${it.image}`, `${BASE}${idx.location}/${it.overlay}`);
-    }
-  }, [idx, sel, n]);
+  const strike = useMemo(() => (item ? strikeNear(item, extra.strikes) : null), [item, extra]);
+  if (err) return <p className="wait">{tr("Знімки цього місця не завантажились. Оновіть сторінку за хвилину.", "The images of this place did not load. Reload the page in a minute.")}</p>;
+  if (!item) return <p className="wait">{tr("Завантажую знімки…", "Loading images…")}</p>;
 
-  if (!idx || sel === null) {
-    return (
-      <div className="imgview">
-        <p className="muted" style={{ padding: 14 }}>
-          Почекайте, сайт завантажується. Якщо знімки не зʼявились за хвилину, оновіть сторінку.
-        </p>
-      </div>
-    );
-  }
-
-  const item = idx.items[sel];
-  const lvl = (v, it = item) => level(v, it.detector === "stack");
-  const lv = lvl(item.window.mean_excess);
-  const esa = item.esa && item.esa.n_noise > 0 ? item.esa : null;
-  const DB = <Term k="db">дБ</Term>;
-  const wx = weather ? weather[item.id] : null;
+  const v = item.window.mean_excess, lv = level(v);
+  const r = rank(items.map((i) => i.window.mean_excess).filter((x) => x !== null), v);
+  const wx = extra.weather?.[item.id], rw = extra.raw?.scenes.find((s) => s.id === item.id);
+  const top = rw && KIND_KEYS.filter((k) => rw.share[k] >= 0.005).sort((a, b) => rw.share[b] - rw.share[a]);
 
   return (
-    <div className="imgview">
-      <aside className="side">
-        <h1>Знімки Sentinel-1</h1>
-        <p className="warn">
-          ПРОТОТИП. Червоний шар показує, наскільки «шумове дно» радара вище за норму (дБ) уздовж смуг знімка. Це ознака
-          сторонніх радіовипромінювань у C-діапазоні, але вона не доводить РЕБ і не каже, чиє джерело. Також можливі
-          інструментальні ефекти конкретного супутника.
-        </p>
+    <div className="page">
+      <header className="place">
+        <label data-tour="place">
+          <span className="sr">{tr("Місце", "Place")}</span>
+          <select value={loc} onChange={(e) => setLoc(e.target.value)}>{points.map((p) => <option key={p.id} value={p.id}>{placeName(p.id, p.name)}</option>)}</select>
+        </label>
+        <p>{shots(n)} {tr(<>із супутників <Term k="sat">Sentinel-1</Term></>, <>from <Term k="sat">Sentinel-1</Term> satellites</>)}, {nice(day(items[0]))} – {nice(day(items[n - 1]))}</p>
+      </header>
 
-        <h2>Область</h2>
-        <select
-          value={loc}
-          onChange={(e) => { setPlaying(false); setLoc(e.target.value); setSel(indexes[e.target.value].items.length - 1); }}
-        >
-          {Object.values(indexes).map((j) => <option key={j.location} value={j.location}>{j.name} ({j.items.length})</option>)}
-        </select>
-
-        <h2>Дата зйомки</h2>
-        <div className="dates">
-          {idx.items.map((it, i) => {
-            const d = day(it);
-            return (
-              <button key={it.id} className={`${i === sel ? "on" : ""} ${lvl(it.window.mean_excess, it).cls}`}
-                      onClick={() => { setPlaying(false); setSel(i); }}
-                      title={`${d} ${it.sat}: перевищення ${fmt(it.window.mean_excess)} дБ (${lvl(it.window.mean_excess, it).name})`}>
-                <b>{d.slice(5)}</b>
-                <small>{d.slice(0, 4)} {it.sat}</small>
-              </button>
-            );
-          })}
+      <div className="hero">
+        <div className="shot" data-tour="image">
+          <SarImage key={loc} src={src(item)} label={`${placeName(idx.location, idx.name)}, ${nice(day(item))}`} km={idx.half_km * 2} onPainted={() => setShown(item.id)} />
+          <div className="player">
+            <button className="play" onClick={() => setPlaying((p) => !p)}>{playing ? tr("Стоп", "Stop") : tr("Показ", "Play")}</button>
+            <button className="step" onClick={() => go(sel - 1)} aria-label={tr("Попередній знімок", "Previous image")}>←</button>
+            <input type="range" min="0" max={n - 1} value={sel} onChange={(e) => go(+e.target.value)} aria-label={tr("Дата знімка", "Image date")} aria-valuetext={nice(day(item))} />
+            <button className="step" onClick={() => go(sel + 1)} aria-label={tr("Наступний знімок", "Next image")}>→</button>
+          </div>
         </div>
 
-        <h2>Шар</h2>
-        <p className="muted">
-          Червоне це місця, де шум радара помітно вищий за спокійний рівень уздовж смуги знімка.
-        </p>
-        <label>
-          <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />{" "}
-          <Tip text="Червоний шар на знімку: де «шумове дно» радара вище за спокійний рівень. Чим червоніше й щільніше, тим сильніше перевищення.">
-            Показати перевищення шуму
-          </Tip>
-        </label>
-        <label>
-          <Tip text="Наскільки видно червоний шар: 1 це майже суцільний, менше значення дає змогу бачити знімок під ним.">
-            Прозорість
-          </Tip>{" "}
-          <input type="range" min="0.2" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(+e.target.value)} />
-        </label>
-      </aside>
+        <aside className="read">
+          <div className="when">
+            <select value={sel} onChange={(e) => go(+e.target.value)} aria-label={tr("Дата знімка", "Image date")}>
+              {items.map((i, k) => <option key={i.id} value={k}>{nice(day(i))}{i.sat ? `, ${i.sat}` : ""}</option>)}
+            </select>
+            <p><i className="dotk" style={{ background: SAT_COLOR[item.sat] }} />{item.sat}, {hhmm(item)} UTC</p>
+          </div>
 
-      <main className="imgmain">
-        <SarImage src={`${BASE}${idx.location}/${item.image}`} overSrc={`${BASE}${idx.location}/${item.overlay}`}
-                  showOver={overlay} opacity={opacity} label={idx.name} onPainted={() => setShown(item.id)} />
-        <p className="muted nodata">
-          Штрихування: у цьому місці знімка немає (край сцени). Хрестик: сама точка «{idx.name}».
-          {item.coverage !== undefined && item.coverage < 0.6 && (
-            <> <b>Цей знімок накриває лише {Math.round(item.coverage * 100)}% вікна</b>, тому числа нижче стосуються лише цієї частини.</>
+          <div className="level" data-tour="level">
+            <p className={`word ${lv.cls}`}>{lv.name}</p>
+            <p className="num">{fmt(v)}<small> {tr("дБ", "dB")}</small></p>
+            <div className="meter" aria-hidden="true"><i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" />{v !== null && <b style={{ left: `${Math.min(98.5, (v / 6) * 100)}%` }} />}</div>
+            <p>
+              {v < 0.3 ? tr(<>Ділянка чиста: <Term k="excess">перевищення</Term> майже немає.</>, <>The area is clean: almost no <Term k="excess">excess</Term>.</>) : tr(<>Темні місця світліші за спокійний рівень у <b>{times(v)}</b>. Це <Term k="excess">перевищення</Term>, ознака <Term k="rfi">радіозавади</Term>.</>, <>Dark spots are <b>{times(v)}</b> as bright as the calm level. This is the <Term k="excess">excess</Term>, a sign of <Term k="rfi">radio interference</Term>.</>)}
+              {" "}{tr(`Сильніше, ніж на ${pct(r, 0)} знімків цього місця.`, `Stronger than in ${pct(r, 0)} of the images of this place.`)}
+            </p>
+            {(item.coverage ?? 1) < 0.6 && <p className="warnline">{tr(`Знімок накриває лише ${pct(item.coverage, 0)} ділянки.`, `The image covers only ${pct(item.coverage, 0)} of the area.`)}</p>}
+          </div>
+
+          {strike && (
+            <div className={`event${strike.hit ? " hit" : ""}`}>
+              <b>{strike.hit ? tr("Удар по мосту", "Strike on the bridge") : tr("Атака поруч", "Attack nearby")}, {tr("ніч на", "night into")} {nice(strike.night, false)}</b>
+              <p>{tr("Знімок зроблено", "The image was taken")} {strike.h < 0 ? tr("перед цією ніччю", "before that night") : strike.h < 12 ? tr("того ж ранку", "the same morning") : tr("наступної доби", "within the next day")}. {strikeKind(strike.kind)}.</p>
+              <p>{strike.source && <a href={strike.source} target="_blank" rel="noreferrer">{tr("Джерело", "Source")}</a>}{strike.tg_link && <a href={strike.tg_link} target="_blank" rel="noreferrer">{tr("Допис у Telegram", "Telegram post")}</a>}</p>
+            </div>
           )}
-        </p>
 
-        <div className="player">
-          <button className="play" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Пауза" : "Відтворити"}>
-            {playing ? "⏸" : "▶"}
-          </button>
-          <button className="ghost" onClick={() => { setPlaying(false); setSel((sel + n - 1) % n); }} aria-label="Попередній">◀</button>
-          <input type="range" min="0" max={n - 1} value={sel} className="scrub"
-                 onChange={(e) => { setPlaying(false); setSel(+e.target.value); }} aria-label="Дата знімка" />
-          <button className="ghost" onClick={() => { setPlaying(false); setSel((sel + 1) % n); }} aria-label="Наступний">▶</button>
-        </div>
-        <div className="nowdate">
-          <b>{item.start.slice(0, 16).replace("T", " ")} UTC</b> · {item.sat} · {item.pass === "AM" ? "ранковий прохід" : "вечірній прохід"} ·{" "}
-          <span className={`lv ${lv.cls}`}>{lv.name}: {fmt(item.window.mean_excess)} дБ</span> · знімок {sel + 1} із {n}
-          {wx && <> · <Term k="wind">вітер {fmt(wx.wind)} м/с, опади {fmt(wx.rain3h)} мм</Term></>}
-        </div>
+          {rw && (
+            <div className="heard">
+              <h2>{tr("Що почула антена", "What the antenna heard")}</h2>
+              {top.length ? (
+                <ul>{top.map((k) => <li key={k}><i style={{ background: KINDS[k].color }} /><Term k={k}>{KINDS[k].name}</Term><b>{pct(rw.share[k])}</b></li>)}</ul>
+              ) : <p>{tr("Чужих сигналів майже не чути.", "Almost no foreign signals.")}</p>}
+              {top.length > 0 && <p className="sub">{tr("Частка часу прольоту, коли чути такий сигнал.", "Share of the pass when this signal is heard.")}</p>}
+            </div>
+          )}
+          {wx && <p className="wx"><Term k="wind">{tr("Погода", "Weather")}</Term>: {tr(`вітер ${fmt(wx.wind)} м/с, дощ ${fmt(wx.rain3h)} мм за 3 години.`, `wind ${fmt(wx.wind)} m/s, rain ${fmt(wx.rain3h)} mm in 3 hours.`)}</p>}
+          <button className="big" data-tour="full" onClick={() => { setPlaying(false); setFull(true); }}>{tr("Повна аналітика знімка", "Full image analysis")}</button>
+        </aside>
+      </div>
 
-        <Timeline items={idx.items} events={events} sel={sel}
-                  onSelect={(k) => { setPlaying(false); setSel(k); }} />
-        <Glossary />
-
-        <section className="card analytics">
-          <div className="cardhead"><h2>Аналітика: {item.start.slice(0, 16).replace("T", " ")} ({item.sat})</h2></div>
-          <ul>
-            <li>
-              <Term k="window">Вікно</Term>: <b>{idx.half_km * 2}×{idx.half_km * 2} км</b> навколо «{idx.name}».
-            </li>
-            <li>
-              Середнє <Term k="excess">перевищення</Term> <Term k="floor">шумового дна</Term> у вікні:{" "}
-              <b>{fmt(item.window.mean_excess)} {DB}</b>, максимум <b>{fmt(item.window.max_excess)} {DB}</b>
-.{" "}
-              <Term k="frac">Частка вікна</Term> понад 3 {DB}: <b>{pct(item.window.frac3)}</b>, понад 6 {DB}:{" "}
-              <b>{pct(item.window.frac6)}</b>.
-            </li>
-            <li>
-              Уся <Term k="scene">сцена</Term>: середнє <b>{fmt(item.scene.mean_excess)} {DB}</b>, понад 3 {DB}:{" "}
-              <b>{pct(item.scene.frac3)}</b>.
-            </li>
-            {wx && (
-              <li>
-                <Term k="wind">Погода</Term> у момент зйомки: вітер <b>{fmt(wx.wind)} м/с</b>, опади за 3 години <b>{fmt(wx.rain3h)} мм</b>.
-              </li>
-            )}
-            {esa && (
-              <li>
-                Власний <Term k="esa">звіт Sentinel-1 про завади (ESA)</Term>: виявлено у <b>{esa.n_detected}</b> із {esa.n_noise}{" "}
-                вимірювань шуму, макс. <Term k="kl">KL-дивергенція</Term> <b>{fmt(esa.max_kl, 0)}</b>, макс.{" "}
-                <Term k="ratio">відношення потужностей у смузі до поза смугою</Term> <b>{fmt(esa.ratio_max)}</b>.
-              </li>
-            )}
-          </ul>
-          <p className="note">Геоприв'язка (RMS): {fmt(item.geo_rms_px, 2)} px. Різні супутники мають різний власний шум, порівнюй знімки одного.</p>
-        </section>
-
-        <section className="card verdictcard">
-          <div className="cardhead"><h2>Висновок щодо цього знімка</h2></div>
-          {verdict(item, idx.items).map((t, k) => <p key={k}>{t}</p>)}
-          <p className="note">Рівні («спокійно», «помірно», «підвищено», «сильно») умовні й не калібровані, це орієнтир за знімками цієї роботи.</p>
-        </section>
-
-        <Compare idx={idx} sel={sel} overlay={overlay} opacity={opacity} onPick={(k) => { setPlaying(false); setSel(k); }} />
-      </main>
+      <p className="caveat">{tr(<>Завада не доводить <Term k="reb">РЕБ</Term>: супутник не бачить, чий це передавач і де саме він стоїть.</>, <>Interference does not prove <Term k="reb">electronic warfare</Term>: the satellite cannot see whose transmitter it is or exactly where it stands.</>)}</p>
+      <Timeline items={items} events={extra.events} strikes={extra.strikes} sel={sel} onSelect={go} />
+      <Compare idx={idx} sel={sel} strikes={extra.strikes} />
+      {full && <FullAnalysis idx={idx} item={item} items={items} extra={extra} wx={wx} strike={strike} onClose={() => setFull(false)} onStep={(d) => go(sel + d)} />}
     </div>
   );
 }

@@ -13,7 +13,7 @@ from rfi_probe.download import _nodes_url, _root_node  # noqa: E402
 from rfi_probe.http import new_session, safe_get  # noqa: E402
 
 loc = sys.argv[1] if len(sys.argv) > 1 else "kerch_bridge"
-names = [Path(f).stem for f in sorted((data_dir() / "windows" / loc).glob("*.npz"))]
+names = [i["id"] for i in json.loads((ROOT / "web/public/data/images" / loc / "index.json").read_text(encoding="utf-8"))["items"]]
 user, pwd = credentials()
 sess = new_session(); tok = TokenProvider(user, pwd, sess)
 NAME_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")

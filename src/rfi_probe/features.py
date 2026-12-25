@@ -155,7 +155,9 @@ def raw_noise_features(dat: Path) -> tuple[list[dict], np.ndarray]:
 
 ECHO_EDGE = 600          # відліки з країв швидкого часу не беремо
 ECHO_BLK = 256
-ECHO_FS = 64.345         # МГц
+# Дискретизація RAW РІЗНА для підсмуг (коди децимації 8, 11, 9; звірено з метаданими пакетів, analysis/raw_freqcheck.py), МГц.
+# До 25.12.2026 тут для всіх стояло 64.345, тому у файлах echo/*.npz без ключа "fs_ok" частоти IW2/IW3 треба множити на fs/64.345.
+ECHO_FS = {"iw1": 64.345, "iw2": 54.596, "iw3": 46.918}
 ECHO_BW = {"iw1": 56.5, "iw2": 48.3, "iw3": 42.8}
 ECHO_SW = {10: "iw1", 11: "iw2", 12: "iw3"}
 
@@ -185,7 +187,7 @@ def _echo_line_features(x: np.ndarray, iw: str):
         seg = body[i0 : i0 + 200].reshape(-1, nfull, 1024) * win
         acc[i0 : i0 + 200] = (np.abs(np.fft.fft(seg, axis=-1)) ** 2).mean(1)
     sdb = 10 * np.log10(np.fft.fftshift(acc, axes=-1) + 1e-9)
-    f = np.fft.fftshift(np.fft.fftfreq(1024, 1 / ECHO_FS))
+    f = np.fft.fftshift(np.fft.fftfreq(1024, 1 / ECHO_FS[iw]))
     d = sdb - _runmean_axis1(sdb, 129)
     band = (np.abs(f) > 0.4) & (np.abs(f) < 0.9 * ECHO_BW[iw] / 2 - 1.5)   # без постійної складової і країв смуги
     dd = np.where(band[None, :], d, -99.0)
@@ -203,6 +205,15 @@ def _med_smooth(a: np.ndarray, k: int = 27) -> np.ndarray:
     return out
 
 
+def read_chunk(L0, ch):
+    """Рядки одного блоку (burst) RAW або None, якщо блок в архівному файлі пошкоджений і не декодується."""
+    try:
+        return L0.get_acquisition_chunk_data(ch)
+    except ValueError as e:
+        print(f"    пропущено пошкоджений блок {ch}: {str(e)[:80]}", flush=True)
+        return None
+
+
 def raw_echo_features(dat: Path) -> dict:
     """Ознаки по всіх ехо-рядках RAW-файла: час (с від 1970, UTC), підйом завади E (дБ), імпульсність, лінія (підйом і частота)."""
     import sentinel1decoder as s1
@@ -211,11 +222,13 @@ def raw_echo_features(dat: Path) -> dict:
     L0 = s1.Level0File(str(dat))
     md = L0.packet_metadata
     sm = L0.get_chunks_summary()
-    out: dict = {}
+    out: dict = {"fs_ok": np.array(1)}
     for sw, iw in ECHO_SW.items():
         T, Ls, Bu, Pr, Fp, Bi, Po = [], [], [], [], [], [], []
         for b, ch in enumerate(sm.get(f"echo_swath_{sw}", [])):
-            x = L0.get_acquisition_chunk_data(ch)
+            x = read_chunk(L0, ch)
+            if x is None:
+                continue
             r = md.xs(ch, level=0)
             t = t_off + r["Coarse Time"].to_numpy().astype(np.float64) + r["Fine Time"].to_numpy().astype(np.float64)
             L, burst, prom, fpk = _echo_line_features(x, iw)
