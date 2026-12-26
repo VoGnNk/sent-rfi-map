@@ -61,7 +61,7 @@ function Run({ d }) {
           {hov && <line x1={x(hov.t) + w / 2} x2={x(hov.t) + w / 2} y1={T} y2={H - 24} className="cursor" />}
         </svg>
       </div>
-      <p className="readout">{hov ? tr(`${fmt(hov.t)} с, смуга ${hov.iw[2]}: шум вище норми на ${fmt(hov.v)} дБ`, `${fmt(hov.t)} s, swath ${hov.iw[2]}: noise ${fmt(hov.v)} dB above normal`) : tr(`Найсильніша мить: +${fmt(d.emax)} дБ. Наведіть на графік, щоб побачити значення.`, `Strongest moment: +${fmt(d.emax)} dB. Hover over the chart to see values.`)}</p>
+      <p className="readout">{hov ? tr(`${fmt(hov.t)} с, смуга ${hov.iw[2]}: шум вище норми на ${fmt(hov.v)} дБ`, `${fmt(hov.t)} s, swath ${hov.iw[2]}: noise ${fmt(hov.v)} dB above normal`) : tr(`Найсильніша мить: +${fmt(d.emax)} дБ над звичним рівнем місця. Наведіть на графік, щоб побачити значення.`, `Strongest moment: +${fmt(d.emax)} dB above the usual level of the place. Hover over the chart to see values.`)}</p>
     </>
   );
 }
@@ -154,7 +154,7 @@ function Rank({ scenes, cur }) {
   const k = hov ?? i0, s = scenes[k];
   return (
     <div ref={box} className="chartbox">
-      <svg width={W} height={H} role="img" aria-label={tr("Частка засвіченого часу на всіх знімках", "Share of lit-up time in all images")} onMouseLeave={() => setHov(null)}
+      <svg width={W} height={H} role="img" aria-label={tr("Частка часу з чужим сигналом на всіх знімках", "Share of time with a foreign signal in all images")} onMouseLeave={() => setHov(null)}
            onMouseMove={(e) => setHov(Math.max(0, Math.min(scenes.length - 1, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - L) / bw))))}>
         {[0, 0.2, 0.4].filter((v) => v < max).map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v ? "grid" : "base"} /><text x={L - 6} y={y(v) + 4} textAnchor="end">{v * 100}%</text></g>)}
         {scenes.map((c, i) => <rect key={c.d} x={L + i * bw + 0.75} width={Math.max(1.5, bw - 1.5)} y={y(c.wide)} height={Math.max(1, H - B - y(c.wide))} fill={i === i0 ? "#111" : i === hov ? "#6d767d" : "#b4bbc0"} />)}
@@ -169,7 +169,7 @@ function headline(d) {
   if (!d) return null;
   const main = KIND_KEYS.filter((k) => d.share[k] >= 0.005).sort((a, b) => d.share[b] - d.share[a]);
   if (!main.length) return tr("Антена майже не чула чужих сигналів", "The antenna heard almost no foreign signals");
-  const a = tr(`Приймач засвічено ${pct(d.wide, 0)} часу прольоту`, `Receiver lit up for ${pct(d.wide, 0)} of the pass`);
+  const a = tr(`Чужий сигнал чути ${pct(d.wide, 0)} часу прольоту`, `A foreign signal is heard for ${pct(d.wide, 0)} of the pass`);
   const what = { noise: tr("переважає суцільний шум", "mostly broadband noise"), sweep: tr("переважає сигнал із бігучою частотою", "mostly a sweeping signal"), cw: tr("чути передавач на сталій частоті", "a steady-frequency transmitter is heard"), pulse: tr("чути радарні імпульси", "radar pulses are heard") }[main[0]];
   return `${a}, ${what}`;
 }
@@ -185,34 +185,36 @@ function Whole({ raw }) {
   const chan = g.channels.filter((x) => x.days >= 2).slice(0, 8), mx = Math.max(...chan.map((x) => x.days), 1), q = g.quarters, qm = Math.max(...q.map((x) => x.wide));
   return (
     <div className="fa-body">
-      <h1>{tr(`Що видно за всіма ${g.n} сирими записами`, `What all ${g.n} raw recordings show`)}</h1>
-      <section>
+      <h1>{tr(`Що видно за всіма сирими записами (${g.n})`, `What all ${g.n} raw recordings show`)}</h1>
+      {c.hit && <section>
         <h2>{tr("Чи сильніша завада в ночі ударів", "Is interference stronger on strike nights")}</h2>
         <p className="sub">{tr("Знімок рахується «біля удару», якщо зроблений від 12 годин до півночі UTC тієї ночі до 36 годин після неї.", "An image counts as “near a strike” if taken between 12 hours before midnight UTC of that night and 36 hours after it.")}</p>
         <div className="scrollx"><table>
           <thead><tr><th>{tr("Що порівнюємо", "What we compare")}</th><th>{tr("Біля удару", "Near a strike")}</th><th>{tr("Інші дні", "Other days")}</th><th><Term k="pval">{tr("Різниця", "Difference")}</Term></th></tr></thead>
           <tbody>
-            {[["hit", tr("Удари по мосту", "Strikes on the bridge")], ["all", tr("Усі атаки в районі", "All attacks in the area")]].flatMap(([k, n]) => [["wide", tr("засвічений час", "lit-up time"), "%"], ["sweep", tr("бігуча частота", "sweeping frequency"), "%"], ["grd", tr("перевищення на знімку", "excess in the image"), "dB"]].map(([m, nn, u]) => c[k]?.[m] && (
+            {[["hit", tr("Удари по мосту", "Strikes on the bridge")], ["all", tr("Усі атаки в районі", "All attacks in the area")]].flatMap(([k, n]) => [["wide", tr("час із чужим сигналом", "time with a foreign signal"), "%"], ["sweep", tr("бігуча частота", "sweeping frequency"), "%"], ["grd", tr("перевищення на знімку", "excess in the image"), "dB"]].map(([m, nn, u]) => c[k]?.[m] && (
               <tr key={k + m}><th scope="row">{n}: {nn} <small>({shots(c[k][m].n)})</small></th><Test t={c[k][m]} unit={u} /></tr>
             )))}
           </tbody>
         </table></div>
         <p>{tr("Супутник пролітає раз на кілька днів і о тій самій годині, а удари тривають хвилини. Тому це не доводить, що удари й завади не пов'язані: знімків замало, щоб сказати напевно.", "The satellite passes once every few days at the same hour, while strikes last minutes. So this does not prove that strikes and interference are unrelated: there are too few images to tell.")}</p>
-      </section>
+      </section>}
       <section>
         <h2>{tr("Чи стає завад більше", "Is there more interference over time")}</h2>
-        <p className="sub">{tr("Середня частка засвіченого часу за кварталами.", "Average share of lit-up time by quarter.")}</p>
+        <p className="sub">{tr("Середня частка часу з чужим сигналом за кварталами.", "Average share of time with a foreign signal by quarter.")}</p>
         <div className="hbars">{q.map((x) => <div key={x.q}><span>{x.q}<small>{shots(x.n)}</small></span><div><i style={{ width: `${(x.wide / qm) * 100}%` }} /></div><b>{pct(x.wide, 0)}</b></div>)}</div>
+        {g.trend && <p>{g.trend.p < 0.05 ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p = {fmt(g.trend.p, 2)}).</p>}
+        <p className="sub">{tr("Звичайне відлуння суші ми відняли: над берегом приймач завжди чує більше, ніж над морем, і це не завада.", "We subtracted the ordinary echo from land: the receiver always hears more over the coast than over the sea, and that is not interference.")}{g.no_ref > 0 && tr(` Для ${g.no_ref} записів ще нема з чим порівняти, тому суцільний шум у них не рахуємо.`, ` For ${g.no_ref} recordings there is nothing to compare with yet, so broadband noise is not counted in them.`)}</p>
       </section>
       <section>
         <h2>{tr("Частоти, що повертаються", "Frequencies that come back")}</h2>
         <p className="sub">{tr("У скількох різних днях чули цю сталу частоту. Показано ті, що траплялися щонайменше двічі.", "On how many different days this steady frequency was heard. Only those seen at least twice are shown.")}</p>
         <div className="hbars cw">{chan.map((x) => <div key={x.f}><span>{ghz(x.f)} {GHZ}</span><div><i style={{ width: `${(x.days / mx) * 100}%` }} /></div><b>{daysN(x.days)}</b></div>)}</div>
-        <p>{tr(`${pct(g.near_integer, 0)} частот стоять рівно на цілих мегагерцах, випадково було б близько 10%. Отже, це техніка з кроком частоти 1 МГц, а не природний шум.`, `${pct(g.near_integer, 0)} of the frequencies sit exactly on whole megahertz; by chance it would be about 10%. So this is equipment tuned in 1 MHz steps, not natural noise.`)}</p>
+        <p>{tr(`${pct(g.near_integer, 0)} частот стоять рівно на цілих мегагерцах, випадково було б близько 10%.${g.near_integer > 0.5 ? " Отже, це техніка з кроком частоти 1 МГц, а не природний шум." : " Тож принаймні частина з них це техніка з кроком частоти 1 МГц."}`, `${pct(g.near_integer, 0)} of the frequencies sit exactly on whole megahertz; by chance it would be about 10%.${g.near_integer > 0.5 ? " So this is equipment tuned in 1 MHz steps, not natural noise." : " So at least some of them come from equipment tuned in 1 MHz steps."}`)}</p>
       </section>
       <section>
         <h2>{tr("Чого ці дані не скажуть", "What this data cannot tell")}</h2>
-        <p>{tr("Координат передавача, його власника й назви. Супутник чує суміш сигналів із території в сотні кілометрів, тож частина з них може бути далеко від моста.", "The transmitter's coordinates, owner or name. The satellite hears a mix of signals from an area hundreds of kilometres across, so some may be far from the bridge.")}</p>
+        <p>{tr("Координат передавача, його власника й назви. Супутник чує суміш сигналів із території в сотні кілометрів, тож частина з них може бути далеко від цього місця.", "The transmitter's coordinates, owner or name. The satellite hears a mix of signals from an area hundreds of kilometres across, so some may be far from this place.")}</p>
       </section>
     </div>
   );
@@ -255,7 +257,7 @@ export default function FullAnalysis({ idx, item, items, extra, wx, strike, onCl
             <>
               <section>
                 <h2>{tr("Секунда за секундою", "Second by second")}</h2>
-                <p className="sub">{tr(<>Супутник по черзі слухає три <Term k="swath">смуги</Term>. Висота стовпчика показує, на скільки шум вищий за норму, колір показує тип сигналу.</>, <>The satellite listens to three <Term k="swath">swaths</Term> in turn. Bar height shows how far the noise is above normal, colour shows the type of signal.</>)}</p>
+                <p className="sub">{tr(<>Супутник по черзі слухає три <Term k="swath">смуги</Term>. Висота стовпчика показує, на скільки рівень вищий за звичний для цього місця, колір показує тип сигналу.</>, <>The satellite listens to three <Term k="swath">swaths</Term> in turn. Bar height shows how far the level is above what is usual for this place, colour shows the type of signal.</>)}</p>
                 <p className="sub why">{tr(`Чому лише ${fmt(d.dur, 0)} с? Стільки триває сам знімок: супутник летить приблизно 7 км за секунду і за цей час проходить усю територію. До наступного прольоту він цього місця не чує.`, `Why only ${fmt(d.dur, 0)} seconds? That is how long the image takes: the satellite flies about 7 km per second and crosses the whole area in that time. It does not hear this place again until the next pass.`)}</p>
                 <ul className="legend">{KIND_KEYS.map((k) => <li key={k}><i className="sq" style={{ background: KINDS[k].color }} />{KINDS[k].name}</li>)}<li><i className="sq" style={{ background: "#c3c8cc" }} />{tr("нічого виразного", "nothing distinct")}</li></ul>
                 <Run d={d} />
@@ -303,7 +305,7 @@ export default function FullAnalysis({ idx, item, items, extra, wx, strike, onCl
               </section>
               <section>
                 <h2>{tr("Серед інших днів", "Among other days")}</h2>
-                <p className="sub">{tr(`Частка часу, коли шум щонайменше вчетверо вищий за норму. Цей знімок чорний, він сильніший за ${pct(r, 0)} решти.`, `Share of the time when noise is at least four times above normal. This image is black; it is stronger than ${pct(r, 0)} of the rest.`)}</p>
+                <p className="sub">{tr(`Частка часу, коли чути чужий сигнал. Цей знімок чорний, він сильніший за ${pct(r, 0)} решти.`, `Share of the time when a foreign signal is heard. This image is black; it is stronger than ${pct(r, 0)} of the rest.`)}</p>
                 {raw && <Rank scenes={raw.scenes} cur={d.d} />}
               </section>
             </>

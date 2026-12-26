@@ -171,3 +171,8 @@ fieldset { border: 0; } legend { padding: 0; } .check { display: inline-flex; al
 .h3 { margin: 34px 0 10px; font: 650 18px var(--display); }
 .near > div { display: grid; grid-template-columns: 170px 1fr; align-items: center; min-height: 34px; } .near > div > div { position: relative; height: 18px; background: var(--soft); } .near i { position: absolute; top: 0; bottom: 0; background: #92a0a8; } .near .us { background: var(--ink); } .near > .nearax > div { background: none; } .nearax b { position: absolute; transform: translateX(-50%); font-weight: 400; font-size: 13px; color: var(--dim); }
 @media (max-width: 700px) { .lanes > div { grid-template-columns: 1fr; gap: 6px; } .laneax > p { display: none; } .near > div { grid-template-columns: 104px 1fr; font-size: 14px; } }
+/* карта завад */
+.heat > * + * { margin-top: 14px; } .heatkey { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; list-style: none; font-size: 14px; } .heatkey li { display: flex; align-items: center; gap: 6px; } .heatkey i { width: 18px; height: 14px; }
+.heat .hbars > div { grid-template-columns: 116px 1fr 44px; gap: 10px; }
+.leaflet-pane svg { max-width: none; } /* панель карти має нульову ширину, інакше шар зникає */
+.mapview .seg button { font-size: 14px; }

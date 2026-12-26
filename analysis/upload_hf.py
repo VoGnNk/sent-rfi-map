@@ -1,4 +1,4 @@
-"""Завантажує дані сайту (web/public/data: scenes.json, images/, events/, weather/, raw/, signals/, strikes/) у датасет Hugging Face.
+"""Завантажує дані сайту (web/public/data: scenes.json, regions.json, images/, events/, weather/, raw/, signals/, strikes/) у датасет Hugging Face.
 
 Токен береться зі змінної середовища HF_TOKEN (її не друкуємо). Без --go лише показує, що буде завантажено.
 Структура в репозиторії збігається з web/public/data, тож базовий адрес для сайту:
@@ -52,10 +52,10 @@ def main() -> None:
                 print(f"  {dest}: спроба {attempt + 1} не вдалась ({type(e).__name__}: {str(e)[:150]})", flush=True)
                 if attempt == 3:
                     raise
-        print(f"[{i}/{len(parts) + 1}] {dest} готово", flush=True)
-    api.upload_file(repo_id=a.repo, repo_type="dataset", path_or_fileobj=str(SRC / "scenes.json"), path_in_repo="scenes.json",
-                    commit_message="Дані сайту: scenes.json")
-    print(f"[{len(parts) + 1}/{len(parts) + 1}] scenes.json готово", flush=True)
+        print(f"[{i}/{len(parts)}] {dest} готово", flush=True)
+    for f in sorted(SRC.glob("*.json")):   # scenes.json, regions.json
+        api.upload_file(repo_id=a.repo, repo_type="dataset", path_or_fileobj=str(f), path_in_repo=f.name, commit_message=f"Дані сайту: {f.name}")
+        print(f"{f.name} готово", flush=True)
     print(f"\nГотово. Базовий адрес: https://huggingface.co/datasets/{a.repo}/resolve/main/")
 
 

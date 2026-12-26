@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { DATA } from "./dataUrl.js";
-import { SAT_COLOR, nice } from "./insights.js";
+import { SAT_COLOR, nice, pct, shots } from "./insights.js";
 
 function tip(lines) {
   // textContent замість HTML: дані ніколи не інтерпретуються як розмітка.
@@ -18,15 +18,35 @@ const area = (p) => {
   const a = HALF_KM / 111.32, b = a / Math.cos((p.lat * Math.PI) / 180);
   return L.latLngBounds([p.lat - a, p.lon - b], [p.lat + a, p.lon + b]);
 };
+const HEAT = [[0.02, "#cfe0f3"], [0.05, "#a3c4e6"], [0.1, "#6d9fd3"], [0.2, "#3a74b4"], [1, "#123f78"]]; // верхня межа частки часу, колір
+const heat = (v) => HEAT.find(([m]) => v <= m)[1];
 const UKRAINE = L.latLngBounds([43.0, 22.0], [56.5, 48.0]);
+
+function Heat({ reg }) {
+  if (reg === null) return <p>{tr("Завантажую…", "Loading…")}</p>;
+  if (reg === false) return <p role="alert">{tr("Дані не завантажились. Оновіть сторінку за хвилину.", "The data did not load. Reload the page in a minute.")}</p>;
+  const top = Math.max(...reg.places.map((p) => p.sweep)), lim = [0, ...HEAT.map((h) => h[0])];
+  return (
+    <div className="heat">
+      <p>{tr("Що темніша клітинка, то частіше супутник чув сигнал із бігучою частотою, коли дивився сюди.", "The darker the cell, the more often the satellite heard a sweeping signal while looking here.")}</p>
+      <ul className="heatkey">{HEAT.map(([, c], i) => <li key={c}><i style={{ background: c }} />{i === HEAT.length - 1 ? tr("понад 20%", "over 20%") : `${lim[i] * 100}–${lim[i + 1] * 100}%`}</li>)}</ul>
+      <p>{tr("Найтемніші дві зони: біля Керчі та на заході Криму. Їх видно і у 2025, і у 2026 році.", "The two darkest zones are near Kerch and in western Crimea. Both show up in 2025 and in 2026.")}</p>
+      <h2>{tr("Скільки часу чути сигнал", "How much of the time the signal is heard")}</h2>
+      <div className="hbars">{reg.places.map((p) => <div key={p.id}><span>{p.id === "control" ? tr("Захід Ірландії", "Western Ireland") : placeName(p.id, { kerch_bridge: "Кримський міст", saky: "Саки, Крим", novorossiysk: "Новоросійськ" }[p.id])}<small>{shots(p.n)}</small></span><div><i style={{ width: `${(p.sweep / top) * 100}%` }} /></div><b>{p.sweep < 0.0005 ? "0%" : pct(p.sweep, 0)}</b></div>)}</div>
+      <p>{tr("Ірландія тут для перевірки: там такого сигналу бути не повинно, і його справді немає. Отже, це не помилка супутника.", "Ireland is here as a check: no such signal is expected there, and indeed there is none. So this is not a satellite fault.")}</p>
+      <p className="sub">{tr(`Карта показує, куди дивився супутник, з точністю до 80 км, а не де стоїть передавач. ${shots(reg.n)}, ${nice(reg.first)} – ${nice(reg.last)}, усі зроблено рано-вранці. Без кольору: менше 5 знімків.`, `The map shows where the satellite was looking, to within 80 km, not where a transmitter stands. ${shots(reg.n)}, ${nice(reg.first)} – ${nice(reg.last)}, all taken early in the morning. No colour: fewer than 5 images.`)}</p>
+    </div>
+  );
+}
 
 export default function SceneMap({ data }) {
   const [satOn, setSatOn] = useState({ S1A: true, S1C: true, S1D: true });
   const [point, setPoint] = useState(data.points[0].id);
   const [hover, setHover] = useState(null);
-  const [mode, setMode] = useState("area"); // area: наша ділянка зі знімком усередині, full: контури знімків цілком
+  const [mode, setMode] = useState("area"); // area: наша ділянка зі знімком усередині, full: контури знімків цілком, heat: де чути заваду
   const [pick, setPick] = useState(null);
   const [index, setIndex] = useState(null);
+  const [reg, setReg] = useState(null); // null: ще не питали, false: не завантажилось
 
   const mapEl = useRef(null);
   const mapRef = useRef(null);
@@ -70,7 +90,7 @@ export default function SceneMap({ data }) {
     if (!g) return;
     g.clearLayers();
     polys.current = {};
-    if (mode === "area") return;
+    if (mode !== "full") return;
     visible.forEach((s) => {
       const poly = L.polygon(s.ring, {
         color: SAT_COLOR[s.sat] ?? "#555",
@@ -97,7 +117,7 @@ export default function SceneMap({ data }) {
 
   // У режимі ділянки показуємо лише дні, для яких вирізано знімок.
   const cut = useMemo(() => (mode === "area" && index?.location === point ? new Map(index.items.map((i) => [i.id, i])) : null), [mode, index, point]);
-  const list = useMemo(() => (mode === "full" ? visible : cut ? [...cut.values()].filter((i) => satOn[i.sat]) : []), [mode, cut, visible, satOn]);
+  const list = useMemo(() => (mode === "full" ? visible : mode === "heat" ? [] : cut ? [...cut.values()].filter((i) => satOn[i.sat]) : []), [mode, cut, visible, satOn]);
   const picked = list.find((s) => s.id === pick) ?? list[list.length - 1];
   const shot = (picked && cut?.get(picked.id)) || null;
 
@@ -114,9 +134,26 @@ export default function SceneMap({ data }) {
     return () => o.remove();
   }, [shot, point]);
 
+ // Де чути бігучу частоту: клітинки зі зведення всіх сирих записів.
+  useEffect(() => {
+    if (mode !== "heat" || reg) return;
+    let ok = true;
+    fetch(`${DATA}regions.json`).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => ok && setReg(j)).catch(() => ok && setReg(false));
+    return () => { ok = false; };
+  }, [mode]); // eslint-disable-line
+  useEffect(() => {
+    if (mode !== "heat" || !reg) return;
+    const g = L.layerGroup().addTo(mapRef.current);
+    reg.cells.forEach(([y, x, v, n]) => L.rectangle([[y, x], [y + reg.dlat, x + reg.dlon]], { pane: "shot", stroke: false, fillColor: heat(v), fillOpacity: 0.68 })
+      .bindTooltip(tip([tr(`Сигнал чути ${pct(v)} часу`, `Signal heard ${pct(v)} of the time`), shots(n)]), { sticky: true }).addTo(g));
+    mapRef.current.fitBounds([[42.9, 31.2], [47.1, 40.8]]);
+    return () => g.remove();
+  }, [mode, reg]);
+
   // Масштаб: у режимі ділянки під рамку, у режимі контурів ширше.
   useEffect(() => {
     const p = data.points.find((x) => x.id === point), map = mapRef.current;
+    if (mode === "heat") return;
     if (!p) map.fitBounds(UKRAINE); else if (mode === "area") map.fitBounds(area(p).pad(0.12)); else map.setView([p.lat, p.lon], 7);
   }, [data, point, mode]);
 
@@ -156,11 +193,13 @@ export default function SceneMap({ data }) {
   return (
     <div className="mapview">
       <aside>
-        <h1>{tr("Де літав супутник", "Where the satellite flew")}</h1>
+        <h1>{mode === "heat" ? tr("Де чути завади", "Where interference is heard") : tr("Де літав супутник", "Where the satellite flew")}</h1>
         <div className="seg" role="group" aria-label={tr("Що показувати на карті", "What to show on the map")} data-tour="mapmode">
           <button aria-pressed={mode === "area"} onClick={() => setMode("area")}>{tr("Наша ділянка", "Our area")}</button>
           <button aria-pressed={mode === "full"} onClick={() => setMode("full")}>{tr("Знімки цілком", "Full images")}</button>
+          <button aria-pressed={mode === "heat"} onClick={() => setMode("heat")}>{tr("Де завади", "Interference")}</button>
         </div>
+        {mode === "heat" ? <Heat reg={reg} /> : (<>
         <p>{mode === "area" ? tr("Рамка це ділянка 40 на 40 км, яку ми вирізаємо зі знімка й перевіряємо. У червоній рамці лежить знімок вибраного дня.", "The frame is the 40 by 40 km area we cut out of the image and check. The red frame holds the image for the selected day.") : tr("Кожен контур це один знімок цілком, приблизно 250 на 170 км. Кружечок це місце, яке ми перевіряємо.", "Each outline is one full image, about 250 by 170 km. The dot is the place we check.")}</p>
         <label>{tr("Місце", "Place")}
           <select value={point} onChange={(e) => setPoint(e.target.value)}>
@@ -192,6 +231,7 @@ export default function SceneMap({ data }) {
             </li>
           ))}
         </ul>
+        </>)}
         </>)}
       </aside>
       <div className="mapbox" data-tour="map"><div className="map" ref={mapEl} />{shot && <p className="maplabel">{nice(picked.start.slice(0, 10))}, {picked.sat}</p>}</div>

@@ -61,7 +61,7 @@ npm run build     # перевірка збірки
 Сторінки: «Знімки» (знімок із зумом, рівень завади, ночі ударів, ряд у часі, порівняння), «Карта», «Словник».
 Кнопка «Повна аналітика знімка» відкриває на весь екран розбір сирого запису: хід завади по секундах, тип сигналу,
 частоти, кандидати. Навчальний тур відкривається під час першого візиту і кнопкою «Як читати».
-Дані сайту (`web/public/data`: `scenes.json`, `images/<точка>/`, `events/`, `weather/`, `raw/`, `signals/`, `strikes/`) в гіті не зберігаються: вони лежать
+Дані сайту (`web/public/data`: `scenes.json`, `images/<точка>/`, `events/`, `weather/`, `raw/`, `signals/`, `strikes/`, `regions.json`) в гіті не зберігаються: вони лежать
 у датасеті Hugging Face `VoGnNk/sent-rfi-data`, а сайт бере їх за адресою зі змінної збірки `VITE_DATA_URL`
 (`https://huggingface.co/datasets/VoGnNk/sent-rfi-data/resolve/main/`; на Vercel задана в Environment Variables).
 Без цієї змінної (локальна розробка) сайт читає `web/public/data`.
@@ -70,10 +70,15 @@ npm run build     # перевірка збірки
 
 ## Тип сигналу за сирими даними (RAW)
 ```powershell
-.venv\Scripts\python.exe -X utf8 analysis\signals_collect.py kerch_bridge   # качає RAW у 4 потоки (≈0,9 ГБ на сцену), класифікує, файл видаляє
-.venv\Scripts\python.exe -X utf8 analysis\export_site.py kerch_bridge       # дані повної аналітики, ночі ударів, порівняння з іншими днями
+.venv\Scripts\python.exe -X utf8 analysis\signals_collect.py kerch_bridge   # або: saky novorossiysk control; качає RAW у 4 потоки (≈0,9 ГБ на сцену), класифікує, файл видаляє
+.venv\Scripts\python.exe -X utf8 analysis\export_site.py kerch_bridge       # так само saky, novorossiysk; дані повної аналітики, ночі ударів, порівняння з іншими днями
 .venv\Scripts\python.exe analysis\firms_append.py 2026-12-14 2026-12-25     # лише свіжі дні NASA FIRMS
 ```
+Далі `analysis\export_regions.py` робить `regions.json`: карту «Де завади» й порівняння з контрольним місцем (захід Ірландії, 51 запис, розгортки там 0%).
+
+**Відлуння суші** (`src/rfi_probe/ground.py`): над берегом рівень приймача на 5-10 дБ вищий і без завад, тому від нього віднімається медіана того самого
+місця на інших прольотах, а суцільний шум рахується лише від +8 дБ над нею. Постійну заваду, що працює на кожному прольоті, так можна недорахувати.
+
 Класи (`src/rfi_probe/signals.py`): суцільний шум, бігуча частота (свип), стала частота, окремий імпульс. Перевірка: `tests/test_signals.py`.
 Частотну вісь звірено з метаданими супутника (`analysis/raw_freqcheck.py`): дискретизація смуг різна, 64,345 / 54,596 / 46,918 МГц.
 До 25.12.2026 для всіх стояло 64,345, тому старі частоти смуг 2 і 3 були хибні (наприклад, 5,419 замість 5,415 ГГц).
