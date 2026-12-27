@@ -3,9 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DATA } from "./dataUrl.js";
 import { useWidth } from "./Timeline.jsx";
 import { Term } from "./terms.jsx";
-import { KINDS, KIND_KEYS, day, daysN, fmt, hhmm, level, nice, pct, rank, shots } from "./insights.js";
+import { KINDS, KIND_KEYS, day, daysN, fmt, hhmm, level, nice, passes, pct, rank, shots } from "./insights.js";
 
 const SW = ["iw1", "iw2", "iw3"];
+const PLACES_N = 13; // місць із сирим записом: поправка на кількість перевірок тренду
 const DB = tr("дБ", "dB"), GHZ = tr("ГГц", "GHz");
 const ghz = (mhz) => fmt(mhz / 1000, 3);
 const KTEXT = {
@@ -186,6 +187,11 @@ function Whole({ raw }) {
   return (
     <div className="fa-body">
       <h1>{tr(`Що видно за всіма сирими записами (${g.n})`, `What all ${g.n} raw recordings show`)}</h1>
+      {g.near && <section>
+        <h2>{tr("Коли супутник дивився саме сюди", "When the satellite looked right here")}</h2>
+        <p>{tr(`Бігучу частоту чути ${pct(g.near.sweep)} часу. Прольотів, де вона займала понад 5% часу: ${pct(g.near.days, 0)} з ${g.near.n}.`, `A sweeping signal is heard ${pct(g.near.sweep)} of the time. It took more than 5% of the time in ${pct(g.near.days, 0)} of ${passes(g.near.n)}.`)}</p>
+        <p className="sub">{tr("Усе нижче рахується за цілими знімками, а це сотні кілометрів навколо. Тому в сусідніх місць числа бувають майже однакові: це ті самі знімки.", "Everything below is counted over full images, hundreds of kilometres across. That is why neighbouring places can have almost the same numbers: they share images.")}</p>
+      </section>}
       {c.hit && <section>
         <h2>{tr("Чи сильніша завада в ночі ударів", "Is interference stronger on strike nights")}</h2>
         <p className="sub">{tr("Знімок рахується «біля удару», якщо зроблений від 12 годин до півночі UTC тієї ночі до 36 годин після неї.", "An image counts as “near a strike” if taken between 12 hours before midnight UTC of that night and 36 hours after it.")}</p>
@@ -202,8 +208,8 @@ function Whole({ raw }) {
       <section>
         <h2>{tr("Чи стає завад більше", "Is there more interference over time")}</h2>
         <p className="sub">{tr("Середня частка часу з чужим сигналом за кварталами.", "Average share of time with a foreign signal by quarter.")}</p>
-        <div className="hbars">{q.map((x) => <div key={x.q}><span>{x.q}<small>{shots(x.n)}</small></span><div><i style={{ width: `${(x.wide / qm) * 100}%` }} /></div><b>{pct(x.wide, 0)}</b></div>)}</div>
-        {g.trend && <p>{g.trend.p < 0.05 ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p = {fmt(g.trend.p, 2)}).</p>}
+        <div className="hbars">{q.map((x) => <div key={x.q}><span>{x.q}<small>{shots(x.n)}</small></span><div><i style={{ width: `${(x.wide / qm) * 100}%` }} /></div><b>{pct(x.wide, qm < 0.1 ? 1 : 0)}</b></div>)}</div>
+        {g.trend && <p>{g.trend.p < 0.05 / PLACES_N ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : g.trend.p < 0.05 ? tr(`Є слабкий натяк, що сигналу стає ${g.trend.rho > 0 ? "більше" : "менше"}. Ми перевіряли ${PLACES_N} місць, тож один такий збіг міг вийти й випадково`, `There is a weak hint that the signal is heard ${g.trend.rho > 0 ? "more" : "less"}. We checked ${PLACES_N} places, so one such match could happen by chance`) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p {g.trend.p < 0.005 ? `< ${fmt(0.005, 3)}` : `= ${fmt(g.trend.p, 2)}`}).</p>}
         <p className="sub">{tr("Звичайне відлуння суші ми відняли: над берегом приймач завжди чує більше, ніж над морем, і це не завада.", "We subtracted the ordinary echo from land: the receiver always hears more over the coast than over the sea, and that is not interference.")}{g.no_ref > 0 && tr(` Для ${g.no_ref} записів ще нема з чим порівняти, тому суцільний шум у них не рахуємо.`, ` For ${g.no_ref} recordings there is nothing to compare with yet, so broadband noise is not counted in them.`)}</p>
       </section>
       <section>

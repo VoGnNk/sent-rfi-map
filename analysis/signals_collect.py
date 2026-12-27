@@ -4,7 +4,7 @@
     .venv\\Scripts\\python.exe -X utf8 analysis\\signals_collect.py kerch_bridge [--only 20261109,20261220]
     .venv\\Scripts\\python.exe -X utf8 analysis\\signals_collect.py saky novorossiysk control     # кілька точок по черзі, від новіших
 Точка control: спокійне місце далеко від війни (захід Ірландії), для порівняння. Дати бере найближчі до дат Новоросійська.
-Записи, вже пораховані для моста, копіює, а не качає.
+Записи, вже пораховані для будь-якої іншої точки, копіює, а не качає.
 Вихід (міст): data/analysis/raw/signals/<дата>.json; інші точки: data/analysis/raw/signals/<точка>/<дата>.json та приклади спектрограм web/public/data/signals/<точка>/<дата>_<тип>.jpg
 """
 from __future__ import annotations
@@ -89,34 +89,53 @@ def control_items(C) -> list[dict]:
     return list(out.values())
 
 
-def reuse_bridge(loc: str, todo: dict) -> list[str]:
-    """Той самий знімок, що й у моста: копіюємо готовий результат."""
-    done, ids = [], {i["id"] for i in index_items(BRIDGE)}
-    out, echo_dir, img = dirs(loc); bo, be, bi = dirs(BRIDGE)
-    for d, it in todo.items():
-        if it["id"] in ids and all(p.exists() for p in (bo / f"{d}.json", bo / f"{d}_tracks.npz", be / f"{d}.npz")):
-            for x in (out, echo_dir, img): x.mkdir(parents=True, exist_ok=True)
-            for p in bi.glob(f"{d}_*.jpg"): shutil.copy2(p, img / p.name)
-            shutil.copy2(be / f"{d}.npz", echo_dir); shutil.copy2(bo / f"{d}_tracks.npz", out); shutil.copy2(bo / f"{d}.json", out)
-            done.append(d)
-    return done
+def ready(loc: str, date: str) -> bool:
+    out, echo_dir, _ = dirs(loc)
+    return all(p.exists() for p in (out / f"{date}.json", out / f"{date}_tracks.npz", echo_dir / f"{date}.npz"))
+
+
+def find_ready(loc: str, todo: dict, names: list[str]) -> dict[str, str]:
+    """{дата: точка}, де той самий знімок уже повністю пораховано."""
+    found: dict[str, str] = {}
+    for other in names:
+        if other == loc or not (ROOT / "web/public/data/images" / other / "index.json").exists():
+            continue
+        ids = {i["id"] for i in index_items(other)}
+        for d, it in todo.items():
+            if d not in found and it["id"] in ids and ready(other, d):
+                found[d] = other
+    return found
+
+
+def reuse(loc: str, todo: dict, names: list[str]) -> list[str]:
+    """Знімок спільний з іншою точкою: копіюємо готовий результат. json останнім, він означає «готово»."""
+    found = find_ready(loc, todo, names)
+    out, echo_dir, img = dirs(loc)
+    for d, other in found.items():
+        bo, be, bi = dirs(other)
+        for x in (out, echo_dir, img): x.mkdir(parents=True, exist_ok=True)
+        for p in bi.glob(f"{d}_*.jpg"): shutil.copy2(p, img / p.name)
+        shutil.copy2(be / f"{d}.npz", echo_dir); shutil.copy2(bo / f"{d}_tracks.npz", out); shutil.copy2(bo / f"{d}.json", out)
+    return list(found)
 
 
 def main() -> None:
     import collect_all as C
     from itertools import zip_longest
     from rfi_probe.locations import load_locations
-    ap = argparse.ArgumentParser(); ap.add_argument("location", nargs="+"); ap.add_argument("--only", default=""); ap.add_argument("--net", type=int, default=4); ap.add_argument("--procs", type=int, default=3); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("location", nargs="+"); ap.add_argument("--only", default=""); ap.add_argument("--net", type=int, default=4); ap.add_argument("--procs", type=int, default=3); ap.add_argument("--minutes", type=float, default=0, help="після цього часу нових записів не починати"); a = ap.parse_args()
     known = {l.id: {"id": l.id, "lat": l.lat, "lon": l.lon} for l in load_locations()} | {"control": CONTROL}
     only = set(filter(None, a.only.split(",")))
-    queues = []
+    queues, queued = [], set()
     for name in a.location:
         items = control_items(C) if name == "control" else index_items(name)
         todo = {i["start"][:10].replace("-", ""): i for i in items}
         todo = {d: i for d, i in todo.items() if (not only or d in only) and not (dirs(name)[0] / f"{d}.json").exists()}
-        copied = reuse_bridge(name, todo) if name != BRIDGE else []
+        copied = reuse(name, todo, list(known)) if name not in (BRIDGE, "control") else []
         todo = {d: i for d, i in todo.items() if d not in copied}
-        print(f"{name}: усього {len(items)}, узято з моста {len(copied)}, до обробки {len(todo)}", flush=True)
+        shared = [d for d, i in todo.items() if i["id"] in queued]   # буде пораховано для іншої точки цього ж запуску
+        todo = {d: i for d, i in todo.items() if d not in shared}; queued |= {i["id"] for i in todo.values()}
+        print(f"{name}: усього {len(items)}, узято готових {len(copied)}, спільних у черзі {len(shared)}, до обробки {len(todo)}", flush=True)
         queues.append([(name, d, i) for d, i in sorted(todo.items(), reverse=True)])
     jobs = [j for row in zip_longest(*queues) for j in row if j]   # точки чергуються: порівнювати можна вже за частиною
     net, t0, done = threading.Semaphore(a.net), time.time(), [0]
@@ -125,6 +144,8 @@ def main() -> None:
             name, date, it = job; base = None
             try:
                 with net:
+                    if a.minutes and time.time() - t0 > a.minutes * 60:
+                        return
                     start = dt.datetime.fromisoformat(it["start"].replace("Z", "")).replace(microsecond=0)
                     prod = C.best_product("IW_RAW_", known[name], start)
                     n = next(n for n in C.list_nodes(prod, []) if "-vv-" in n["Name"] and n["Name"].endswith(".dat") and not n["Name"].endswith(("annot.dat", "index.dat")))
@@ -142,6 +163,11 @@ def main() -> None:
             done[0] += 1
             print(f"{dt.datetime.now():%H:%M:%S} [{done[0]}/{len(jobs)}] {name} {date} {msg}  ({(time.time()-t0)/60:.0f} хв)", flush=True)
         list(ex.map(one, jobs))
+    for name in a.location:   # спільні знімки цього запуску
+        if name not in (BRIDGE, "control"):
+            left = {i["start"][:10].replace("-", ""): i for i in index_items(name)}
+            left = {d: i for d, i in left.items() if (not only or d in only) and not (dirs(name)[0] / f"{d}.json").exists()}
+            print(f"{name}: скопійовано спільних {len(reuse(name, left, list(known)))}", flush=True)
 
 
 if __name__ == "__main__":

@@ -173,6 +173,7 @@ fieldset { border: 0; } legend { padding: 0; } .check { display: inline-flex; al
 @media (max-width: 700px) { .lanes > div { grid-template-columns: 1fr; gap: 6px; } .laneax > p { display: none; } .near > div { grid-template-columns: 104px 1fr; font-size: 14px; } }
 /* карта завад */
 .heat > * + * { margin-top: 14px; } .heatkey { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; list-style: none; font-size: 14px; } .heatkey li { display: flex; align-items: center; gap: 6px; } .heatkey i { width: 18px; height: 14px; }
+.finds { padding: 0; list-style: none; } .finds li + li { margin-top: 8px; }
 .heat .hbars > div { grid-template-columns: 116px 1fr 44px; gap: 10px; }
 .leaflet-pane svg { max-width: none; } /* панель карти має нульову ширину, інакше шар зникає */
 .mapview .seg button { font-size: 14px; }

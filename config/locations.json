@@ -11,7 +11,7 @@
   {"id": "donetsk", "name": "Донецьк", "lat": 48.0159, "lon": 37.8029, "kind": "target"},
   {"id": "luhansk", "name": "Луганськ", "lat": 48.5740, "lon": 39.3078, "kind": "target"},
   {"id": "rostov", "name": "Ростов-на-Дону", "lat": 47.2357, "lon": 39.7015, "kind": "target"},
-  {"id": "primorsko_akhtarsk", "name": "Приморсько-Охтарськ (аеродром)", "lat": 46.0455, "lon": 38.1706, "kind": "target"},
+  {"id": "primorsko_akhtarsk", "name": "Приморсько-Ахтарськ (аеродром)", "lat": 46.0455, "lon": 38.1706, "kind": "target"},
   {"id": "morozovsk", "name": "Морозовськ (аеродром)", "lat": 48.3100, "lon": 41.8000, "kind": "target"},
   {"id": "novorossiysk", "name": "Новоросійськ", "lat": 44.7239, "lon": 37.7686, "kind": "target"},
   {"id": "tuapse", "name": "Туапсе (НПЗ, порт)", "lat": 44.0974, "lon": 39.0746, "kind": "target"},

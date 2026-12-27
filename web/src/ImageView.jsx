@@ -9,7 +9,7 @@ import { Term } from "./terms.jsx";
 import { KINDS, KIND_KEYS, SAT_COLOR, day, fmt, hhmm, level, nice, pct, rank, shots, strikeNear, times } from "./insights.js";
 
 const FRAME_MS = 1600;
-const RAW = ["kerch_bridge", "saky", "novorossiysk"];
+const RAW = ["kerch_bridge", "sevastopol", "belbek", "saky", "dzhankoi", "feodosia", "novorossiysk", "primorsko_akhtarsk", "melitopol", "berdiansk", "mariupol", "donetsk", "luhansk"];
 const getJson = (path) => fetch(`${DATA}${path}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 export default function ImageView({ points }) {

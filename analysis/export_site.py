@@ -172,7 +172,9 @@ def test(vals, flag, sat):
     return dict(n=int(f.sum()), n_other=int((~f).sum()), mean=r2(v[f].mean(), 4), other=r2(v[~f].mean(), 4), p=r2((k + 1) / (N + 1), 3))
 def trend(days, vals):
     """Рангова кореляція з датою та її випадковість (перестановки)."""
-    k = lambda a: np.argsort(np.argsort(a)).astype(float)
+    def k(v):   # однаковим значенням середній ранг, інакше нулі самі дають тренд
+        _, i, n = np.unique(np.asarray(v), return_inverse=True, return_counts=True); e = np.cumsum(n)
+        return ((2 * e - n - 1) / 2)[i]
     a, b = k([dt.date.fromisoformat(x).toordinal() for x in days]), k(vals); r = np.corrcoef(a, b)[0, 1]
     return dict(rho=r2(r), p=r2((1 + sum(abs(np.corrcoef(a, rng.permutation(b))[0, 1]) >= abs(r) for _ in range(5000))) / 5001, 3))
 cmp_ = {}

@@ -71,10 +71,10 @@ npm run build     # перевірка збірки
 ## Тип сигналу за сирими даними (RAW)
 ```powershell
 .venv\Scripts\python.exe -X utf8 analysis\signals_collect.py kerch_bridge   # або: saky novorossiysk control; качає RAW у 4 потоки (≈0,9 ГБ на сцену), класифікує, файл видаляє
-.venv\Scripts\python.exe -X utf8 analysis\export_site.py kerch_bridge       # так само saky, novorossiysk; дані повної аналітики, ночі ударів, порівняння з іншими днями
+.venv\Scripts\python.exe -X utf8 analysis\export_site.py kerch_bridge       # так само решта 12 місць із PLACES в export_regions.py; дані повної аналітики, ночі ударів, порівняння з іншими днями
 .venv\Scripts\python.exe analysis\firms_append.py 2026-12-14 2026-12-25     # лише свіжі дні NASA FIRMS
 ```
-Далі `analysis\export_regions.py` робить `regions.json`: карту «Де завади» й порівняння з контрольним місцем (захід Ірландії, 51 запис, розгортки там 0%).
+Після `export_site.py` завжди запускай `analysis\export_regions.py`: він робить `regions.json` (карта «Де завади» за 352 знімками, знахідки) і дописує `all.near` у зведення кожного місця. Порівняння з контрольним місцем: захід Ірландії, 51 запис, розгортки там 0%.
 
 **Відлуння суші** (`src/rfi_probe/ground.py`): над берегом рівень приймача на 5-10 дБ вищий і без завад, тому від нього віднімається медіана того самого
 місця на інших прольотах, а суцільний шум рахується лише від +8 дБ над нею. Постійну заваду, що працює на кожному прольоті, так можна недорахувати.

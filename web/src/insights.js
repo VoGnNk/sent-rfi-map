@@ -32,6 +32,7 @@ export const plural = (n, one, few, many) => {
 };
 const count = (n, uk, one, many) => `${n} ${EN ? (n === 1 ? one : many) : plural(n, ...uk)}`;
 export const shots = (n) => count(n, ["знімок", "знімки", "знімків"], "image", "images");
+export const passes = (n) => count(n, ["проліт", "прольоти", "прольотів"], "pass", "passes");
 export const daysN = (n) => count(n, ["день", "дні", "днів"], "day", "days");
 // Час знімка за Києвом/Кримом зручніше, ніж UTC; показуємо UTC, бо так підписані дані ESA.
 export const hhmm = (it) => it.start.slice(11, 16);
