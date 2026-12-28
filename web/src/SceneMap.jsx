@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { DATA } from "./dataUrl.js";
-import { SAT_COLOR, nice, passes, pct, shots } from "./insights.js";
+import { SAT_COLOR, month, nice, passes, pct, shots } from "./insights.js";
 
 function tip(lines) {
   // textContent замість HTML: дані ніколи не інтерпретуються як розмітка.
@@ -25,7 +25,7 @@ const UKRAINE = L.latLngBounds([43.0, 22.0], [56.5, 48.0]);
 function Heat({ reg, points }) {
   if (reg === null) return <p>{tr("Завантажую…", "Loading…")}</p>;
   if (reg === false) return <p role="alert">{tr("Дані не завантажились. Оновіть сторінку за хвилину.", "The data did not load. Reload the page in a minute.")}</p>;
-  const a = reg.azov, dn = reg.donetsk, name = (id) => (id === "control" ? tr("Захід Ірландії", "Western Ireland") : placeName(id, points.find((p) => p.id === id)?.name ?? id));
+  const a = reg.azov, dn = reg.donetsk, ro = reg.rostov, far = Object.entries(reg.far), name = (id) => (id === "control" ? tr("Захід Ірландії", "Western Ireland") : placeName(id, points.find((p) => p.id === id)?.name ?? id));
   const top = Math.max(...reg.places.map((p) => p.sweep)), lim = [0, ...HEAT.map((h) => h[0])];
   return (
     <div className="heat">
@@ -33,14 +33,16 @@ function Heat({ reg, points }) {
       <ul className="heatkey">{HEAT.map(([, c], i) => <li key={c}><i style={{ background: c }} />{i === HEAT.length - 1 ? tr("понад 20%", "over 20%") : `${lim[i] * 100}–${lim[i + 1] * 100}%`}</li>)}</ul>
       <h2>{tr("Що видно", "What stands out")}</h2>
       <ul className="finds">
-        <li><b>{tr("Дві головні зони.", "Two main zones.")}</b> {tr("Біля Керчі та на заході Криму, і у 2025, і у 2026 році. На північ сигнал швидко слабшає.", "Near Kerch and in western Crimea, both in 2025 and in 2026. Further north the signal fades quickly.")}</li>
+        <li><b>{tr("Дві головні зони.", "Two main zones.")}</b> {tr("Біля Керчі та на заході Криму, і у 2025, і у 2026 році. Далі на північ сигнал слабшає.", "Near Kerch and in western Crimea, both in 2025 and in 2026. Further north the signal fades.")}</li>
         <li><b>{tr("Північ Азовського моря.", "Northern Sea of Azov.")}</b> {tr(`До серпня 2026 сигнал чули понад 20% часу на ${a.before[0]} з ${a.before[1]} прольотів, відтоді на ${a.after[0]} з ${a.after[1]}. Це сильний натяк на зміну, але ще не доказ.`, `Before August 2026 the signal was heard over 20% of the time in ${a.before[0]} of ${a.before[1]} passes, since then in ${a.after[0]} of ${a.after[1]}. A strong hint of a change, but not yet proof.`)}</li>
         <li><b>{tr("Донецьк.", "Donetsk.")}</b> {tr(`На знімках із Донецьком сигнал чути частіше: ${pct(dn["2025"])} часу у 2025 році, ${pct(dn["2026"])} у 2026. Зростання видно окремо на двох супутниках. Форма сигналу теж часто інша, ніж у Криму, але таких прольотів лише 7.`, `In images covering Donetsk the signal is heard more often: ${pct(dn["2025"])} of the time in 2025, ${pct(dn["2026"])} in 2026. Two satellites show the rise separately. The shape of the signal also often differs from Crimea, but only 7 passes show it.`)}</li>
+        <li><b>{tr("Ростов.", "Rostov.")}</b> {tr(`Коли супутник дивився прямо сюди, сигнал чули ${pct(ro.rostov.sweep, 0)} часу. За ті самі місяці біля Саків ${pct(ro.saky.sweep, 0)}, біля Кримського мосту ${pct(ro.kerch_bridge.sweep, 0)}, біля Севастополя ${pct(ro.sevastopol.sweep, 0)}. Отже, це рівень Криму, але прольотів поки лише ${ro.rostov.n}.`, `When the satellite looked right here, the signal was heard ${pct(ro.rostov.sweep, 0)} of the time. Over the same months it was ${pct(ro.saky.sweep, 0)} near Saky, ${pct(ro.kerch_bridge.sweep, 0)} near the Crimean Bridge and ${pct(ro.sevastopol.sweep, 0)} near Sevastopol. That is the level of Crimea, but there are only ${passes(ro.rostov.n)} so far.`)}</li>
+        <li><b>{tr("Глибше в Росії майже тихо.", "Deeper inside Russia it is almost quiet.")}</b> {far.map(([id, v]) => `${name(id)} ${pct(v.sweep)}`).join(", ")}. {tr(`Це частка часу за цілими знімками. Виняток: один проліт біля Москви, ${pct(reg.far.moscow.top, 0)} часу.`, `This is the share of time over full images. One exception: a single pass near Moscow, ${pct(reg.far.moscow.top, 0)} of the time.`)}</li>
       </ul>
       <h2>{tr("Скільки часу чути сигнал", "How much of the time the signal is heard")}</h2>
       <p className="sub">{tr("Рахуємо лише ті миті, коли супутник дивився на саме місце.", "Only the moments when the satellite looked at the place itself are counted.")}</p>
-      <div className="hbars">{reg.places.map((p) => <div key={p.id}><span>{name(p.id)}<small>{p.id === "control" ? shots(p.n) : passes(p.n)}</small></span><div><i style={{ width: `${(p.sweep / top) * 100}%` }} /></div><b>{p.sweep < 0.0005 ? "0%" : pct(p.sweep, p.sweep < 0.01 ? 1 : 0)}</b></div>)}</div>
-      {reg.few.length > 0 && <p className="sub">{tr(`${reg.few.map(name).join(", ")}: прольотів прямо над місцем замало, тому числа немає.`, `${reg.few.map(name).join(", ")}: too few passes looked right at the place, so there is no number.`)}</p>}
+      <div className="hbars">{reg.places.map((p) => <div key={p.id}><span>{name(p.id)}<small>{p.id === "control" ? shots(p.n) : passes(p.n)}{p.since && tr(`, з ${month(p.since)}`, `, since ${month(p.since)}`)}</small></span><div><i style={{ width: `${(p.sweep / top) * 100}%` }} /></div><b>{p.sweep < 0.0005 ? "0%" : pct(p.sweep, p.sweep < 0.01 ? 1 : 0)}</b></div>)}</div>
+      {reg.few.length > 0 && <p className="sub">{tr(`${reg.few.map(name).join(", ")}: прольотів прямо над місцем замало, тому числа немає. Частину записів ще докачуємо.`, `${reg.few.map(name).join(", ")}: too few passes looked right at the place, so there is no number. Some recordings are still being added.`)}</p>}
       <p>{tr("Ірландія тут для перевірки: там такого сигналу бути не повинно, і його справді немає. Отже, це не помилка супутника.", "Ireland is here as a check: no such signal is expected there, and indeed there is none. So this is not a satellite fault.")}</p>
       <p className="sub">{tr(`Карта показує, куди дивився супутник, з точністю до 80 км, а не де стоїть передавач. ${shots(reg.n)} за ${passes(reg.passes)}, ${nice(reg.first)} – ${nice(reg.last)}. Майже всі зроблено рано-вранці, увечері лише ${reg.evening}. Без кольору: менше 5 прольотів.`, `The map shows where the satellite was looking, to within 80 km, not where a transmitter stands. ${shots(reg.n)} from ${passes(reg.passes)}, ${nice(reg.first)} – ${nice(reg.last)}. Almost all were taken early in the morning, only ${reg.evening} in the evening. No colour: fewer than 5 passes.`)}</p>
     </div>
@@ -154,7 +156,7 @@ export default function SceneMap({ data }) {
     const g = L.layerGroup().addTo(mapRef.current);
     reg.cells.forEach(([y, x, v, n]) => L.rectangle([[y, x], [y + reg.dlat, x + reg.dlon]], { pane: "shot", stroke: false, fillColor: heat(v), fillOpacity: 0.68 })
       .bindTooltip(tip([tr(`Сигнал чути ${pct(v)} часу`, `Signal heard ${pct(v)} of the time`), passes(n)]), { sticky: true }).addTo(g));
-    mapRef.current.fitBounds([[42.9, 31.2], [49.5, 41.7]]);
+    mapRef.current.fitBounds([[42.9, 31.2], [56.9, 48.9]]);
     return () => g.remove();
   }, [mode, reg]);
 

@@ -21,8 +21,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 SIG, OUT = ROOT / "data/analysis/raw/signals", ROOT / "web/public/data"
 PLACES = ("kerch_bridge", "sevastopol", "belbek", "saky", "dzhankoi", "feodosia", "novorossiysk", "primorsko_akhtarsk",
-          "melitopol", "berdiansk", "mariupol", "donetsk", "luhansk")
-DLAT, DLON, MIN_N, MIN_PLACE, MIN_ROWS = 0.2, 0.3, 5, 15, 10
+          "melitopol", "berdiansk", "mariupol", "donetsk", "luhansk", "rostov", "tuapse", "morozovsk", "volgograd", "belgorod",
+          "kursk", "engels", "moscow")
+DLAT, DLON, MIN_N, MIN_PLACE, MIN_ROWS = 0.2, 0.3, 5, 10, 10
+FAR = ("moscow", "engels", "kursk", "belgorod")   # глибина Росії: частка за цілими знімками
 NEAR = (.25, .36)                       # вікно «дивився саме сюди»: ± градуси широти й довготи
 AZOV, SPLIT = (46.3, 47.1, 35.7, 38.0), dt.datetime(2026, 8, 1, tzinfo=dt.timezone.utc).timestamp()
 PID, T, LAT, LON, SW = range(5)
@@ -86,18 +88,20 @@ def main() -> None:
             pid += 1; last = -1e9; start.append(r[:, 0].min())
         k = r[:, 0] > last; last = max(last, r[:, 0].max()); G.append(np.column_stack([np.full(k.sum(), pid), r[k]]))
     G = np.vstack(G); start = np.array(start); cells = []
-    for y in np.arange(42.9, 49.5, DLAT):
+    for y in np.arange(42.9, 57.1, DLAT):
         band = G[np.abs(G[:, LAT] - y - DLAT / 2) <= .25]
-        for x in np.arange(31.2, 41.7, DLON):
+        for x in np.arange(31.2, 48.9, DLON):
             u, v = by_pass(band, np.abs(band[:, LON] - x - DLON / 2) <= .35, MIN_ROWS)
             if len(v) >= MIN_N:
                 cells.append([round(float(y), 2), round(float(x), 2), round(float(v.mean()), 3), len(v)])
-    places, few = [], []
+    places, few, seen = [], [], {}
     for loc in PLACES:
         ip = json.loads((OUT / "images" / loc / "index.json").read_text(encoding="utf-8"))
         u, v = by_pass(G, (np.abs(G[:, LAT] - ip["lat"]) <= NEAR[0]) & (np.abs(G[:, LON] - ip["lon"]) <= NEAR[1]))
+        seen[loc] = (start[u.astype(int)], v) if len(v) else (np.array([]), v)
         near = dict(n=len(v), sweep=round(float(v.mean()), 4), days=round(float((v > .05).mean()), 3)) if len(v) >= MIN_PLACE else None
-        places.append(dict(id=loc, **near)) if near else few.append(loc)
+        since = dt.datetime.fromtimestamp(seen[loc][0].min(), dt.timezone.utc).strftime("%Y-%m") if near else None   # запис докачуємо частинами
+        places.append(dict(id=loc, **near, **({"since": since} if since > "2025-06" else {}))) if near else few.append(loc)
         sp = OUT / "raw" / loc / "summary.json"; s = json.loads(sp.read_text(encoding="utf-8")); s["all"]["near"] = near
         sp.write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     places.sort(key=lambda p: -p["sweep"])
@@ -108,10 +112,14 @@ def main() -> None:
     azov = dict(before=[int((v[~late] > .2).sum()), int((~late).sum())], after=[int((v[late] > .2).sum()), int(late.sum())])
     S = json.loads((OUT / "raw/donetsk/summary.json").read_text(encoding="utf-8")); yr = lambda y: round(float(np.mean([s["share"]["sweep"] for s in S["scenes"] if s["d"][:4] == y])), 4)
     donetsk = {"2025": yr("2025"), "2026": yr("2026"), "p": S["all"]["trend"]["p"]}   # цілі знімки з Донецьком
+    whole = {p: json.loads((OUT / "raw" / p / "summary.json").read_text(encoding="utf-8"))["scenes"] for p in FAR}
+    far = {p: dict(n=len(s), sweep=round(float(np.mean([x["share"]["sweep"] for x in s])), 4), top=max(x["share"]["sweep"] for x in s)) for p, s in whole.items()}
+    t0 = seen["rostov"][0].min()   # Ростов проти Криму за той самий час
+    rostov = {p: dict(n=int((seen[p][0] >= t0).sum()), sweep=round(float(seen[p][1][seen[p][0] >= t0].mean()), 4)) for p in ("rostov", "saky", "kerch_bridge", "sevastopol")}
     day = lambda s: dt.datetime.fromtimestamp(s, dt.timezone.utc).date().isoformat()
     (OUT / "regions.json").write_text(json.dumps(dict(n=len(files), passes=len(start), evening=int(sum(time.gmtime(s).tm_hour > 12 for s in start)), first=day(start[0]), last=day(start[-1]),
-                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk)), encoding="utf-8")
-    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few)
+                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk, rostov=rostov, far=far)), encoding="utf-8")
+    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few, "Ростов", rostov, "глибина", far)
     for p in places:
         print(p)
 

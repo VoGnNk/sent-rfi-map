@@ -26,6 +26,7 @@ export const pct = (v, d) => {
 export const day = (it) => it.start.slice(0, 10);
 const MON = EN ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] : ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
 export const nice = (iso, year = true) => `${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]}${year ? ` ${iso.slice(0, 4)}` : ""}`;
+export const month = (ym) => `${MON[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
 export const plural = (n, one, few, many) => {
   const a = n % 10, b = n % 100;
   return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;

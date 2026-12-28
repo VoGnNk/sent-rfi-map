@@ -6,7 +6,8 @@ import { Term } from "./terms.jsx";
 import { KINDS, KIND_KEYS, day, daysN, fmt, hhmm, level, nice, passes, pct, rank, shots } from "./insights.js";
 
 const SW = ["iw1", "iw2", "iw3"];
-const PLACES_N = 13; // місць із сирим записом: поправка на кількість перевірок тренду
+const PLACES_N = 13; // місць, де записів досить для тренду (TREND_MIN): поправка на кількість перевірок
+const TREND_MIN = 30;
 const DB = tr("дБ", "dB"), GHZ = tr("ГГц", "GHz");
 const ghz = (mhz) => fmt(mhz / 1000, 3);
 const KTEXT = {
@@ -209,15 +210,15 @@ function Whole({ raw }) {
         <h2>{tr("Чи стає завад більше", "Is there more interference over time")}</h2>
         <p className="sub">{tr("Середня частка часу з чужим сигналом за кварталами.", "Average share of time with a foreign signal by quarter.")}</p>
         <div className="hbars">{q.map((x) => <div key={x.q}><span>{x.q}<small>{shots(x.n)}</small></span><div><i style={{ width: `${(x.wide / qm) * 100}%` }} /></div><b>{pct(x.wide, qm < 0.1 ? 1 : 0)}</b></div>)}</div>
-        {g.trend && <p>{g.trend.p < 0.05 / PLACES_N ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : g.trend.p < 0.05 ? tr(`Є слабкий натяк, що сигналу стає ${g.trend.rho > 0 ? "більше" : "менше"}. Ми перевіряли ${PLACES_N} місць, тож один такий збіг міг вийти й випадково`, `There is a weak hint that the signal is heard ${g.trend.rho > 0 ? "more" : "less"}. We checked ${PLACES_N} places, so one such match could happen by chance`) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p {g.trend.p < 0.005 ? `< ${fmt(0.005, 3)}` : `= ${fmt(g.trend.p, 2)}`}).</p>}
+        {g.n < TREND_MIN ? <p>{tr("Записів ще замало, щоб судити про зміни в часі.", "There are too few recordings yet to judge changes over time.")}</p> : g.trend && <p>{g.trend.p < 0.05 / PLACES_N ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : g.trend.p < 0.05 ? tr(`Є слабкий натяк, що сигналу стає ${g.trend.rho > 0 ? "більше" : "менше"}. Ми перевіряли ${PLACES_N} місць, тож один такий збіг міг вийти й випадково`, `There is a weak hint that the signal is heard ${g.trend.rho > 0 ? "more" : "less"}. We checked ${PLACES_N} places, so one such match could happen by chance`) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p {g.trend.p < 0.005 ? `< ${fmt(0.005, 3)}` : `= ${fmt(g.trend.p, 2)}`}).</p>}
         <p className="sub">{tr("Звичайне відлуння суші ми відняли: над берегом приймач завжди чує більше, ніж над морем, і це не завада.", "We subtracted the ordinary echo from land: the receiver always hears more over the coast than over the sea, and that is not interference.")}{g.no_ref > 0 && tr(` Для ${g.no_ref} записів ще нема з чим порівняти, тому суцільний шум у них не рахуємо.`, ` For ${g.no_ref} recordings there is nothing to compare with yet, so broadband noise is not counted in them.`)}</p>
       </section>
-      <section>
+      {chan.length > 0 && <section>
         <h2>{tr("Частоти, що повертаються", "Frequencies that come back")}</h2>
         <p className="sub">{tr("У скількох різних днях чули цю сталу частоту. Показано ті, що траплялися щонайменше двічі.", "On how many different days this steady frequency was heard. Only those seen at least twice are shown.")}</p>
         <div className="hbars cw">{chan.map((x) => <div key={x.f}><span>{ghz(x.f)} {GHZ}</span><div><i style={{ width: `${(x.days / mx) * 100}%` }} /></div><b>{daysN(x.days)}</b></div>)}</div>
-        <p>{tr(`${pct(g.near_integer, 0)} частот стоять рівно на цілих мегагерцах, випадково було б близько 10%.${g.near_integer > 0.5 ? " Отже, це техніка з кроком частоти 1 МГц, а не природний шум." : " Тож принаймні частина з них це техніка з кроком частоти 1 МГц."}`, `${pct(g.near_integer, 0)} of the frequencies sit exactly on whole megahertz; by chance it would be about 10%.${g.near_integer > 0.5 ? " So this is equipment tuned in 1 MHz steps, not natural noise." : " So at least some of them come from equipment tuned in 1 MHz steps."}`)}</p>
-      </section>
+        {g.channels_total >= 20 && g.near_integer > 0.2 && <p>{tr(`${pct(g.near_integer, 0)} частот стоять рівно на цілих мегагерцах, випадково було б близько 10%.${g.near_integer > 0.5 ? " Отже, це техніка з кроком частоти 1 МГц, а не природний шум." : " Тож принаймні частина з них це техніка з кроком частоти 1 МГц."}`, `${pct(g.near_integer, 0)} of the frequencies sit exactly on whole megahertz; by chance it would be about 10%.${g.near_integer > 0.5 ? " So this is equipment tuned in 1 MHz steps, not natural noise." : " So at least some of them come from equipment tuned in 1 MHz steps."}`)}</p>}
+      </section>}
       <section>
         <h2>{tr("Чого ці дані не скажуть", "What this data cannot tell")}</h2>
         <p>{tr("Координат передавача, його власника й назви. Супутник чує суміш сигналів із території в сотні кілометрів, тож частина з них може бути далеко від цього місця.", "The transmitter's coordinates, owner or name. The satellite hears a mix of signals from an area hundreds of kilometres across, so some may be far from this place.")}</p>
@@ -250,7 +251,7 @@ export default function FullAnalysis({ idx, item, items, extra, wx, strike, onCl
           {raw && <button aria-current={tab === "all" ? "page" : undefined} onClick={() => setTab("all")}>{tr("Усі знімки", "All images")}</button>}
         </div>
         {tab === "one" && <div className="stepper"><button onClick={() => onStep(-1)} aria-label={tr("Попередній знімок", "Previous image")}>←</button><span>{nice(day(item))}, {item.sat}</span><button onClick={() => onStep(1)} aria-label={tr("Наступний знімок", "Next image")}>→</button></div>}
-        <button className="close" onClick={() => dlg.current.close()}>{tr("Закрити", "Close")}</button>
+        <button className="close" onClick={() => { dlg.current.close(); onClose(); }}>{tr("Закрити", "Close")}</button>
       </div>
       {tab === "all" && raw ? <Whole raw={raw} /> : (
         <div className="fa-body">

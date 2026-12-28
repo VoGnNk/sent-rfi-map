@@ -9,7 +9,6 @@ import { Term } from "./terms.jsx";
 import { KINDS, KIND_KEYS, SAT_COLOR, day, fmt, hhmm, level, nice, pct, rank, shots, strikeNear, times } from "./insights.js";
 
 const FRAME_MS = 1600;
-const RAW = ["kerch_bridge", "sevastopol", "belbek", "saky", "dzhankoi", "feodosia", "novorossiysk", "primorsko_akhtarsk", "melitopol", "berdiansk", "mariupol", "donetsk", "luhansk"];
 const getJson = (path) => fetch(`${DATA}${path}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 export default function ImageView({ points }) {
@@ -30,8 +29,8 @@ export default function ImageView({ points }) {
       if (!j?.items?.length) { setErr(true); return; }
       setExtra({}); setIdx(j); setSel(j.items.length - 1);
       Promise.all([getJson(`events/${loc}.json`), getJson(`weather/${loc}.json`),
-        // перевірені удари є лише для моста, сирий запис для місць із RAW
-        loc === "kerch_bridge" ? getJson(`strikes/${loc}.json`) : null, RAW.includes(loc) ? getJson(`raw/${loc}/summary.json`) : null])
+        // перевірені удари є лише для моста
+        loc === "kerch_bridge" ? getJson(`strikes/${loc}.json`) : null, getJson(`raw/${loc}/summary.json`)])
         .then(([events, weather, strikes, raw]) => alive && setExtra({ events, weather: weather?.by_scene, strikes: strikes?.items, raw }));
     });
     return () => { alive = false; };
