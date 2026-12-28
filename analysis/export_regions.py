@@ -116,10 +116,12 @@ def main() -> None:
     far = {p: dict(n=len(s), sweep=round(float(np.mean([x["share"]["sweep"] for x in s])), 4), top=max(x["share"]["sweep"] for x in s)) for p, s in whole.items()}
     t0 = seen["rostov"][0].min()   # Ростов проти Криму за той самий час
     rostov = {p: dict(n=int((seen[p][0] >= t0).sum()), sweep=round(float(seen[p][1][seen[p][0] >= t0].mean()), 4)) for p in ("rostov", "saky", "kerch_bridge", "sevastopol")}
+    vs = json.loads((OUT / "raw/volgograd/summary.json").read_text(encoding="utf-8"))["scenes"]; cut = "2026-07-15"   # помітно: понад 0,5% часу
+    volg = {k: [sum(x["share"]["sweep"] >= .005 for x in g), len(g)] for k, g in (("before", [x for x in vs if x["d"] < cut]), ("after", [x for x in vs if x["d"] >= cut]))}
     day = lambda s: dt.datetime.fromtimestamp(s, dt.timezone.utc).date().isoformat()
     (OUT / "regions.json").write_text(json.dumps(dict(n=len(files), passes=len(start), evening=int(sum(time.gmtime(s).tm_hour > 12 for s in start)), first=day(start[0]), last=day(start[-1]),
-                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk, rostov=rostov, far=far)), encoding="utf-8")
-    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few, "Ростов", rostov, "глибина", far)
+                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk, rostov=rostov, far=far, volgograd=volg)), encoding="utf-8")
+    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few, "Ростов", rostov, "глибина", far, "Волгоград", volg)
     for p in places:
         print(p)
 

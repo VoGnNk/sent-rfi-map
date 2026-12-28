@@ -77,21 +77,20 @@ def best_product(token: str, loc: dict, scene_start: dt.datetime):
     """Продукт заданого типу, що найбільше перекриває 25-секундну сцену."""
     s, t = sess()
     d0 = scene_start.date()
-    for m in (.03, .3):   # контур RAW інколи трохи не доходить до самої точки: тоді шукаємо ширше
-        prods = search(s, (loc["lon"] - m, loc["lat"] - m, loc["lon"] + m, loc["lat"] + m), d0, d0 + dt.timedelta(days=1), 20, token)
-        if prods:
-            break
     a0, a1 = scene_start, scene_start + dt.timedelta(seconds=25)
-    best, bo = None, -1.0
-    for p in prods:
-        try:
-            p0, p1 = _parse_name_times(p.name)
-        except Exception:  # noqa: BLE001
-            continue
-        ov = (min(a1, p1) - max(a0, p0)).total_seconds()
-        if ov > bo:
-            best, bo = p, ov
-    return best if bo > 0 else None
+    for m in (.03, .3):   # контур RAW інколи трохи не доходить до точки: шукаємо ширше, доки не знайдемо запис саме цього прольоту
+        best, bo = None, 0.0
+        for p in search(s, (loc["lon"] - m, loc["lat"] - m, loc["lon"] + m, loc["lat"] + m), d0, d0 + dt.timedelta(days=1), 20, token):
+            try:
+                p0, p1 = _parse_name_times(p.name)
+            except Exception:  # noqa: BLE001
+                continue
+            ov = (min(a1, p1) - max(a0, p0)).total_seconds()
+            if ov > bo:
+                best, bo = p, ov
+        if best:
+            return best
+    return None
 
 
 def list_nodes(prod, parts: list[str]) -> list[dict]:
