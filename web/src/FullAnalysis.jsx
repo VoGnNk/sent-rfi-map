@@ -6,7 +6,7 @@ import { Term } from "./terms.jsx";
 import { KINDS, KIND_KEYS, day, daysN, fmt, hhmm, level, nice, passes, pct, rank, shots } from "./insights.js";
 
 const SW = ["iw1", "iw2", "iw3"];
-const PLACES_N = 14; // місць, де записів досить для тренду (TREND_MIN): поправка на кількість перевірок
+const PLACES_N = 21; // місць, де записів досить для тренду (TREND_MIN): поправка на кількість перевірок
 const TREND_MIN = 30;
 const DB = tr("дБ", "dB"), GHZ = tr("ГГц", "GHz");
 const ghz = (mhz) => fmt(mhz / 1000, 3);

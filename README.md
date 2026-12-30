@@ -42,21 +42,21 @@ This project collects those traces for 21 places, measures how strong they are, 
 
 ![Map of how often a sweeping signal is heard, darkest around Crimea, the Kerch Strait and Rostov](docs/heatmap.png)
 
-The map is built from 551 images taken on 270 satellite passes between 4 January 2025 and 21 December 2026.
+The map is built from 652 images taken on 314 satellite passes between 4 January 2025 and 21 December 2026.
 
 | Finding | Evidence | Confidence |
 |---|---|---|
 | **Two main zones: western Crimea and the Kerch Strait** | A sweeping signal is heard 26–28% of the time near Sevastopol, Belbek and Saky, and 19% near the Crimean Bridge, in both years | High |
-| **Rostov is as loud as Crimea** | 23% of the time since December 2025. Over the same months: Saky 25%, Sevastopol 20%, the bridge 16% | Medium, 26 passes |
+| **Rostov is nearly as loud as Crimea** | 16% of the time since June 2025. Over the same months: Saky 24%, Sevastopol 23%, the bridge 19% | Medium, 39 passes |
 | **The signal over Donetsk is growing** | 0.9% of the time in 2025, 3.4% in 2026 (p < 0.001). Two satellites show the rise separately | High |
 | **Something may have changed over the northern Sea of Azov** | Passes with a signal over 20% of the time: 2 of 92 before August 2026, 8 of 23 since | A hint. After correcting for testing several places, p ≈ 0.1 |
-| **Deeper inside Russia it is almost quiet** | Moscow, Engels, Kursk and Belgorod: 0.1–0.4% of the time over full images, with one 4% pass each near Moscow and Engels | Medium, 23–25 images each |
-| **A weak signal may have appeared near Volgograd** | Noticeable in 1 of 14 images before mid-July 2026, in 9 of 11 since | A hint. The set of satellites changed at the same time |
+| **Deeper inside Russia it is mostly quiet** | Moscow, Engels, Kursk and Belgorod: 0.1–0.7% of the time over full images. Louder images (3% or more): 4 of 35 near Engels, up to 8%, and 2 of 36 near Moscow, up to 7% | Medium, 35–38 images each |
+| **A change near Volgograd is not confirmed** | A weak signal is noticeable in 2 of 27 images before mid-July 2026, in 9 of 11 since | Low. The set of satellites changed at the same time, and July 2025 has a loud image too |
 | **No link with strikes on the Crimean Bridge** | Images near strike nights are not noticeably different from other days | Weak test: the satellite passes once every few days, strikes last minutes |
 
 As a check, the same analysis was run on 51 recordings over western Ireland, where no such signal is expected. The result there is 0.0%, so the effect is not a satellite fault.
 
-The recordings for Rostov, Tuapse, Morozovsk, Volgograd, Belgorod, Kursk, Engels and Moscow are still being collected and for now cover mostly 2026.
+The recordings for Rostov, Tuapse, Morozovsk, Volgograd, Belgorod, Kursk, Engels and Moscow are still being collected and for now start in summer 2025 (Tuapse in early 2025).
 
 ## What the site shows
 
@@ -270,7 +270,7 @@ The remaining `analysis/raw_*.py` and `analysis/slc_*.py` scripts are earlier ex
 ## Limitations
 
 - **Location is rough.** The satellite hears signals from a wide area. A dark cell on the map means the satellite was looking there, to within about 80 km. It does not mark a transmitter.
-- **Only a few moments are seen.** A satellite passes once every few days for about half a minute, almost always around 03:00 UTC. Only 7 of the 270 passes were in the evening.
+- **Only a few moments are seen.** A satellite passes once every few days for about half a minute, almost always around 03:00 UTC. Only 7 of the 314 passes were in the evening.
 - **One frequency band.** Anything outside a window of roughly 5.38–5.43 GHz is not visible.
 - **No transmitter names.** The shape and frequency narrow down the kind of transmitter, never the exact model or owner.
 - **Constant interference can be undercounted.** If broadband noise is there on every pass, part of it looks like normal ground echo and is subtracted.

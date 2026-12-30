@@ -113,7 +113,7 @@ def main() -> None:
     S = json.loads((OUT / "raw/donetsk/summary.json").read_text(encoding="utf-8")); yr = lambda y: round(float(np.mean([s["share"]["sweep"] for s in S["scenes"] if s["d"][:4] == y])), 4)
     donetsk = {"2025": yr("2025"), "2026": yr("2026"), "p": S["all"]["trend"]["p"]}   # цілі знімки з Донецьком
     whole = {p: json.loads((OUT / "raw" / p / "summary.json").read_text(encoding="utf-8"))["scenes"] for p in FAR}
-    far = {p: dict(n=len(s), sweep=round(float(np.mean([x["share"]["sweep"] for x in s])), 4), top=max(x["share"]["sweep"] for x in s)) for p, s in whole.items()}
+    far = {p: dict(n=len(s), sweep=round(float(np.mean([x["share"]["sweep"] for x in s])), 4), top=max(x["share"]["sweep"] for x in s), loud=sum(x["share"]["sweep"] >= .03 for x in s)) for p, s in whole.items()}
     t0 = seen["rostov"][0].min()   # Ростов проти Криму за той самий час
     rostov = {p: dict(n=int((seen[p][0] >= t0).sum()), sweep=round(float(seen[p][1][seen[p][0] >= t0].mean()), 4)) for p in ("rostov", "saky", "kerch_bridge", "sevastopol")}
     vs = json.loads((OUT / "raw/volgograd/summary.json").read_text(encoding="utf-8"))["scenes"]; cut = "2026-07-15"   # помітно: понад 0,5% часу
