@@ -156,7 +156,7 @@ function Rank({ scenes, cur }) {
   const k = hov ?? i0, s = scenes[k];
   return (
     <div ref={box} className="chartbox">
-      <svg width={W} height={H} role="img" aria-label={tr("Частка часу з чужим сигналом на всіх знімках", "Share of time with a foreign signal in all images")} onMouseLeave={() => setHov(null)}
+      <svg width={W} height={H} role="img" aria-label={tr("Частка часу з чужим сигналом на всіх знімках", "Share of time with an outside signal in all images")} onMouseLeave={() => setHov(null)}
            onMouseMove={(e) => setHov(Math.max(0, Math.min(scenes.length - 1, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - L) / bw))))}>
         {[0, 0.2, 0.4].filter((v) => v < max).map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v ? "grid" : "base"} /><text x={L - 6} y={y(v) + 4} textAnchor="end">{v * 100}%</text></g>)}
         {scenes.map((c, i) => <rect key={c.d} x={L + i * bw + 0.75} width={Math.max(1.5, bw - 1.5)} y={y(c.wide)} height={Math.max(1, H - B - y(c.wide))} fill={i === i0 ? "#111" : i === hov ? "#6d767d" : "#b4bbc0"} />)}
@@ -167,11 +167,56 @@ function Rank({ scenes, cur }) {
   );
 }
 
+// Чотири типи бігучої частоти: скільки сплесків мають яку швидкість росту частоти.
+const RATE = tr("МГц/мкс", "MHz/µs");
+function TypesChart({ t }) {
+  const [box, W] = useWidth();
+  const [hov, setHov] = useState(null);
+  const H = 220, L = 40, R = 10, T = 30, B = 30, max = Math.max(...t.hist), n = t.hist.length, bw = (W - L - R) / n;
+  const y = (v) => H - B - (v / max) * (H - T - B), x = (r) => L + ((r - t.lo) / t.step) * bw, mid = (i) => t.lo + (i + 0.5) * t.step;
+  const typeOf = (r) => t.types.findIndex((q) => Math.abs(r / q.rate - 1) <= 0.06), k = hov === null ? -1 : typeOf(mid(hov));
+  return (
+    <>
+      <div ref={box} className="chartbox">
+        <svg width={W} height={H} role="img" aria-label={tr("Скільки сплесків має яку швидкість росту частоти: чотири окремі піки", "How many bursts have each rate of frequency climb: four separate peaks")} onMouseLeave={() => setHov(null)}
+             onMouseMove={(e) => setHov(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left - L) / bw))))}>
+          {[0, 100, 200].filter((v) => v <= max).map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v ? "grid" : "base"} /><text x={L - 6} y={y(v) + 4} textAnchor="end">{v}</text></g>)}
+          {t.hist.map((v, i) => <rect key={i} x={L + i * bw + 0.75} width={Math.max(1.5, bw - 1.5)} y={y(v)} height={H - B - y(v)} fill={i === hov ? "#111" : typeOf(mid(i)) >= 0 ? KINDS.sweep.color : "#b4bbc0"} />)}
+          {t.types.map((q, i) => <text key={q.rate} className="lab" x={x(q.rate)} y={y(Math.max(...t.hist.filter((_, j) => typeOf(mid(j)) === i))) - 8} textAnchor="middle">{tr("Тип", "Type")} {i + 1}</text>)}
+          {[0.3, 0.4, 0.5, 0.6].map((v) => <text key={v} x={x(v)} y={H - 9} textAnchor={v === 0.6 ? "end" : "middle"}>{fmt(v)}</text>)}
+        </svg>
+      </div>
+      <p className="readout">{hov === null ? tr("Наведіть на графік, щоб побачити значення.", "Hover over the chart to see values.") : `${fmt(mid(hov), 2)} ${RATE}: ${tr("сплесків", "bursts")} ${t.hist[hov]}, ${k >= 0 ? `${tr("тип", "type")} ${k + 1}` : tr("поза типами", "outside the types")}`}</p>
+    </>
+  );
+}
+
+function SignalTypes({ g }) {
+  const [t, setT] = useState(null);
+  useEffect(() => {
+    let ok = true;
+    fetch(`${DATA}types.json`).then((r) => (r.ok ? r.json() : null)).then((j) => ok && setT(j)).catch(() => {});
+    return () => { ok = false; };
+  }, []);
+  if (!t || !g.types) return null;
+  return (
+    <section>
+      <h2>{tr("Чотири типи сигналу", "Four types of signal")}</h2>
+      <p>{tr(<>У сигналу з <Term k="sweep">бігучою частотою</Term> є своя прикмета: швидкість, з якою частота росте. Якщо взяти всі місця разом, {pct((t.n - t.other) / t.n, 0)} сплесків збираються в чотири групи, а між ними їх мало.</>, <>A <Term k="sweep">sweeping signal</Term> has a telltale feature: how fast its frequency climbs. Across all 21 places, {pct((t.n - t.other) / t.n, 0)} of bursts fall into four groups with few in between.</>)}</p>
+      <p className="sub">{tr(`Знизу швидкість у ${RATE}, збоку кількість сплесків. Усього ${t.n}, усі місця разом.`, `Rate in ${RATE} along the bottom, number of bursts up the side. ${t.n} in total, all places together.`)}</p>
+      <TypesChart t={t} />
+      <h3 className="h3">{tr("На скількох знімках цього місця чути кожен тип", "How many images of this place contain each type")}</h3>
+      <div className="hbars swp">{t.types.map((q, i) => <div key={q.rate}><span>{tr("Тип", "Type")} {i + 1}<small>{fmt(q.rate, 2)} {RATE}</small></span><div><i style={{ width: `${(g.types[i] / g.n) * 100}%` }} /></div><b>{g.types[i]} {tr("з", "of")} {g.n}</b></div>)}</div>
+      <p>{tr("Ті самі типи чути в різних районах, на всіх трьох супутниках і в обох роках. Схоже, скрізь працює подібна техніка з одним набором режимів, але це наше припущення. Модель, власника чи окрему установку за типом не визначити.", "The same types are heard in different regions, by all three satellites and in both years. It looks as if similar equipment with one set of modes works everywhere, but that is our guess. A type does not reveal the model, the owner or a particular unit.")}</p>
+    </section>
+  );
+}
+
 function headline(d) {
   if (!d) return null;
   const main = KIND_KEYS.filter((k) => d.share[k] >= 0.005).sort((a, b) => d.share[b] - d.share[a]);
-  if (!main.length) return tr("Антена майже не чула чужих сигналів", "The antenna heard almost no foreign signals");
-  const a = tr(`Чужий сигнал чути ${pct(d.wide, 0)} часу прольоту`, `A foreign signal is heard for ${pct(d.wide, 0)} of the pass`);
+  if (!main.length) return tr("Антена майже не чула чужих сигналів", "The antenna heard almost no outside signals");
+  const a = tr(`Чужий сигнал чути ${pct(d.wide, 0)} часу прольоту`, `An outside signal is heard for ${pct(d.wide, 0)} of the pass`);
   const what = { noise: tr("переважає суцільний шум", "mostly broadband noise"), sweep: tr("переважає сигнал із бігучою частотою", "mostly a sweeping signal"), cw: tr("чути передавач на сталій частоті", "a steady-frequency transmitter is heard"), pulse: tr("чути радарні імпульси", "radar pulses are heard") }[main[0]];
   return `${a}, ${what}`;
 }
@@ -199,7 +244,7 @@ function Whole({ raw }) {
         <div className="scrollx"><table>
           <thead><tr><th>{tr("Що порівнюємо", "What we compare")}</th><th>{tr("Біля удару", "Near a strike")}</th><th>{tr("Інші дні", "Other days")}</th><th><Term k="pval">{tr("Різниця", "Difference")}</Term></th></tr></thead>
           <tbody>
-            {[["hit", tr("Удари по мосту", "Strikes on the bridge")], ["all", tr("Усі атаки в районі", "All attacks in the area")]].flatMap(([k, n]) => [["wide", tr("час із чужим сигналом", "time with a foreign signal"), "%"], ["sweep", tr("бігуча частота", "sweeping frequency"), "%"], ["grd", tr("перевищення на знімку", "excess in the image"), "dB"]].map(([m, nn, u]) => c[k]?.[m] && (
+            {[["hit", tr("Удари по мосту", "Strikes on the bridge")], ["all", tr("Усі атаки в районі", "All attacks in the area")]].flatMap(([k, n]) => [["wide", tr("час із чужим сигналом", "time with an outside signal"), "%"], ["sweep", tr("бігуча частота", "sweeping frequency"), "%"], ["grd", tr("перевищення на знімку", "excess in the image"), "dB"]].map(([m, nn, u]) => c[k]?.[m] && (
               <tr key={k + m}><th scope="row">{n}: {nn} <small>({shots(c[k][m].n)})</small></th><Test t={c[k][m]} unit={u} /></tr>
             )))}
           </tbody>
@@ -208,11 +253,12 @@ function Whole({ raw }) {
       </section>}
       <section>
         <h2>{tr("Чи стає завад більше", "Is there more interference over time")}</h2>
-        <p className="sub">{tr("Середня частка часу з чужим сигналом за кварталами.", "Average share of time with a foreign signal by quarter.")}</p>
+        <p className="sub">{tr("Середня частка часу з чужим сигналом за кварталами.", "Average share of time with an outside signal by quarter.")}</p>
         <div className="hbars">{q.map((x) => <div key={x.q}><span>{x.q}<small>{shots(x.n)}</small></span><div><i style={{ width: `${(x.wide / qm) * 100}%` }} /></div><b>{pct(x.wide, qm < 0.1 ? 1 : 0)}</b></div>)}</div>
         {g.n < TREND_MIN ? <p>{tr("Записів ще замало, щоб судити про зміни в часі.", "There are too few recordings yet to judge changes over time.")}</p> : g.trend && <p>{g.trend.p < 0.05 / PLACES_N ? (g.trend.rho > 0 ? tr("Так, з часом сигналу чути більше", "Yes, the signal is heard more over time") : tr("Ні, з часом сигналу чути менше", "No, the signal is heard less over time")) : g.trend.p < 0.05 ? tr(`Є слабкий натяк, що сигналу стає ${g.trend.rho > 0 ? "більше" : "менше"}. Ми перевіряли ${PLACES_N} місць, тож один такий збіг міг вийти й випадково`, `There is a weak hint that the signal is heard ${g.trend.rho > 0 ? "more" : "less"}. We checked ${PLACES_N} places, so one such match could happen by chance`) : tr("Надійного тренду немає: квартали різняться, але не більше, ніж могло б вийти випадково", "There is no reliable trend: quarters differ, but no more than chance would allow")} (p {g.trend.p < 0.005 ? `< ${fmt(0.005, 3)}` : `= ${fmt(g.trend.p, 2)}`}).</p>}
         <p className="sub">{tr("Звичайне відлуння суші ми відняли: над берегом приймач завжди чує більше, ніж над морем, і це не завада.", "We subtracted the ordinary echo from land: the receiver always hears more over the coast than over the sea, and that is not interference.")}{g.no_ref > 0 && tr(` Для ${g.no_ref} записів ще нема з чим порівняти, тому суцільний шум у них не рахуємо.`, ` For ${g.no_ref} recordings there is nothing to compare with yet, so broadband noise is not counted in them.`)}</p>
       </section>
+      <SignalTypes g={g} />
       {chan.length > 0 && <section>
         <h2>{tr("Частоти, що повертаються", "Frequencies that come back")}</h2>
         <p className="sub">{tr("У скількох різних днях чули цю сталу частоту. Показано ті, що траплялися щонайменше двічі.", "On how many different days this steady frequency was heard. Only those seen at least twice are shown.")}</p>
@@ -282,6 +328,7 @@ export default function FullAnalysis({ idx, item, items, extra, wx, strike, onCl
                           <figcaption><span>{ghz(e.f0)}–{ghz(e.f1)} {GHZ}</span><span>{fmt(e.us / 1000, 2)} {tr("мс", "ms")}</span></figcaption></figure>}
                         <p>{KTEXT[k]}</p>
                         {k === "sweep" && d.sweep && <p><b>{ghz(d.sweep.lo)}–{ghz(d.sweep.hi)} {GHZ}</b>{d.sweep.period && tr(`, повтор кожні ${fmt(d.sweep.period[1], 0)} мкс (${fmt(1000 / d.sweep.period[1])} кГц)`, `, repeating every ${fmt(d.sweep.period[1], 0)} µs (${fmt(1000 / d.sweep.period[1])} kHz)`)}. {tr("Супутник чує лише цю смугу, справжній розмах може бути ширшим.", "The satellite hears only this band; the real span may be wider.")}{d.sweep.many > 0.15 && tr(" Часто накладено кілька таких сигналів, тож передавачів, імовірно, більше одного.", " Several such signals often overlap, so there is probably more than one transmitter.")}</p>}
+                        {k === "sweep" && d.types?.some(Boolean) && <p>{(() => { const on = d.types.flatMap((v, i) => (v ? [i + 1] : [])); return <><b>{on.length > 1 ? tr("Типи", "Types") : tr("Тип", "Type")} {on.join(", ")}</b> {tr(<>із чотирьох <Term k="stype">типів</Term> за швидкістю зигзагу.</>, <>of the four <Term k="stype">signal types</Term>, by how fast the zigzag climbs.</>)}</>; })()}</p>}
                         {k === "cw" && d.ch.length > 0 && <p><b>{d.ch.slice(0, 3).map((c) => `${ghz(c.f)} ${GHZ}`).join(", ")}</b></p>}
                         {k === "pulse" && d.pulse.length > 0 && <p><b>{ghz(d.pulse[0][1])} {GHZ}</b>{tr(`, тривалість ${fmt(d.pulse[0][2], 0)} мкс, знайдено ${d.pulse.length}.`, `, ${fmt(d.pulse[0][2], 0)} µs long, ${d.pulse.length} found.`)}</p>}
                       </article>
@@ -312,7 +359,7 @@ export default function FullAnalysis({ idx, item, items, extra, wx, strike, onCl
               </section>
               <section>
                 <h2>{tr("Серед інших днів", "Among other days")}</h2>
-                <p className="sub">{tr(`Частка часу, коли чути чужий сигнал. Цей знімок чорний, він сильніший за ${pct(r, 0)} решти.`, `Share of the time when a foreign signal is heard. This image is black; it is stronger than ${pct(r, 0)} of the rest.`)}</p>
+                <p className="sub">{tr(`Частка часу, коли чути чужий сигнал. Цей знімок чорний, він сильніший за ${pct(r, 0)} решти.`, `Share of the time when an outside signal is heard. This image is black; it is stronger than ${pct(r, 0)} of the rest.`)}</p>
                 {raw && <Rank scenes={raw.scenes} cur={d.d} />}
               </section>
             </>

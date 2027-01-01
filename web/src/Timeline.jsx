@@ -2,6 +2,7 @@ import { EN, tr } from "./i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { SAT_COLOR, day, fmt, nice, strikeNear } from "./insights.js";
 import { Term } from "./terms.jsx";
+import { FullButton, useFull } from "./useFull.jsx";
 
 const MON = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"];
 const DAY = 864e5;
@@ -9,16 +10,16 @@ const DAY = 864e5;
 // Ширина елемента в пікселях: графік малюється в ній, тож підписи не стискаються.
 export function useWidth(fallback = 800) {
   const ref = useRef(null);
-  const [w, setW] = useState(fallback);
+  const [w, setW] = useState(fallback), [h, setH] = useState(0);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const f = () => setW(Math.max(280, Math.floor(el.clientWidth)));
+    const f = () => { setW(Math.max(280, Math.floor(el.clientWidth))); setH(Math.floor(el.clientHeight)); };
     const ro = new ResizeObserver(f);
     ro.observe(el); f();
     return () => ro.disconnect();
   }, []);
-  return [ref, w];
+  return [ref, w, h];
 }
 
 export function months(t0, t1, pxPerMonth, need = 40) {
@@ -33,11 +34,12 @@ export function months(t0, t1, pxPerMonth, need = 40) {
   }
 }
 
-export default function Timeline({ items, events, strikes, sel, onSelect }) {
-  const [box, W] = useWidth();
+export default function Timeline({ items, events, strikes, sel, onSelect, thumb, onOpen }) {
+  const [box, boxW, boxH] = useWidth(), full = useFull(), W = full.on ? Math.max(900, boxW) : boxW; // на телефоні повний графік ширший за екран і гортається вбік
   const [hov, setHov] = useState(null);
+  useEffect(() => { const el = box.current; if (full.on && el) el.scrollLeft = (el.scrollWidth * sel) / items.length - el.clientWidth / 2; }, [full.on]); // eslint-disable-line
   if (items.length < 2) return null;
-  const H = 300, L = 34, R = 14, T = 34, B = 64;
+  const H = full.on ? Math.max(220, boxH) : 300, L = 34, R = 14, T = 34, B = 64;
   const ts = items.map((i) => Date.parse(i.start)), t0 = ts[0] - 6 * DAY, t1 = Math.max(ts[ts.length - 1], ...(strikes ?? []).map((s) => Date.parse(s.night))) + 6 * DAY;
   const vmax = Math.max(5, ...items.map((i) => i.window.mean_excess ?? 0)) * 1.08;
   const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), y = (v) => H - B - (v / vmax) * (H - T - B);
@@ -53,10 +55,16 @@ export default function Timeline({ items, events, strikes, sel, onSelect }) {
   const near = strikeNear(it, strikes);
   const acled = strikes?.length ? [] : (events?.acled ?? []).filter((e) => Date.parse(e.date) >= t0 && Date.parse(e.date) <= t1);
   return (
-    <section className="block" data-tour="timeline">
+    <section className={`block${full.on ? " fsview tlfull" : ""}`} data-tour="timeline" ref={full.ref}>
+      <div className="tlhead"><div>
       <h2>{tr("Як змінювалося перевищення", "How the excess changed")}</h2>
       <p className="sub">{tr("Кожна точка це один знімок. Що вище точка, то сильніше засвічено ділянку. Натисніть, щоб відкрити знімок.", "Each dot is one image. The higher the dot, the more the area is lit up. Click to open the image.")}</p>
-      <p className="readout">{label}{near && `. ${near.hit ? tr("Удар по мосту", "Strike on the bridge") : tr("Атака поруч", "Attack nearby")}, ${tr("ніч на", "night into")} ${nice(near.night)}`}</p>
+      <p className="readout">{label}{near && `. ${near.hit ? tr("Удар по мосту", "Strike on the bridge") : tr("Атака поруч", "Attack nearby")}, ${tr("ніч на", "night into")} ${nice(near.night)}`}</p></div>
+        {full.on ? <div className="tlside">
+          <img src={thumb(it)} alt={`${tr("Знімок", "Image")} ${nice(day(it))}`} width="120" height="120" />
+          <div><button className="close" onClick={() => full.close()}>{tr("Закрити", "Close")}</button><button className="fsbtn" onClick={() => full.close(onOpen)}>{tr("До знімка", "Go to image")}</button></div>
+        </div> : <FullButton onClick={full.open} />}
+      </div>
       <div ref={box} className="chartbox">
         <svg width={W} height={H} role="img" aria-label={tr("Перевищення на кожному знімку в часі", "Excess in each image over time")}
              onMouseMove={(e) => setHov(nearest(e))} onMouseLeave={() => setHov(null)} onClick={(e) => onSelect(nearest(e))} style={{ cursor: "pointer" }}>
@@ -80,8 +88,8 @@ export default function Timeline({ items, events, strikes, sel, onSelect }) {
             return t >= t0 && t <= t1 ? <rect key={d.date} x={x(t) - 1.5} y={H - 24} width="3" height="14" className="fire"><title>{`${nice(d.date)}: ${tr("теплових точок", "heat points")} ${d.n}`}</title></rect> : null;
           })}
           <polyline className="trend" points={items.map((i, k) => `${x(ts[k])},${y(i.window.mean_excess ?? 0)}`).join(" ")} />
-          {items.map((i, k) => <circle key={i.id} cx={x(ts[k])} cy={y(i.window.mean_excess ?? 0)} r={k === sel ? 7 : 4.5} fill={SAT_COLOR[i.sat] ?? "#777"} className={k === sel ? "cur" : "dot"} />)}
-          {hov !== null && hov !== sel && <circle cx={cx} cy={cy} r="8" className="ring" />}
+          {items.map((i, k) => <circle key={i.id} cx={x(ts[k])} cy={y(i.window.mean_excess ?? 0)} r={(k === sel ? 7 : 4.5) * (full.on ? 1.3 : 1)} fill={SAT_COLOR[i.sat] ?? "#777"} className={k === sel ? "cur" : "dot"} />)}
+          {hov !== null && hov !== sel && <circle cx={cx} cy={cy} r={full.on ? 10 : 8} className="ring" />}
         </svg>
       </div>
       <ul className="legend">

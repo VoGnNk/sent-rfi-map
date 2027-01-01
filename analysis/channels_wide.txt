@@ -1,0 +1,97 @@
+# Додаткові канали для telegram_activity.py (основні в channels.txt). Зайві можна закоментувати знаком #.
+# Українські офіційні
+kpszsu
+SBUkr
+usf_army
+robert_magyar
+# Українські: монітори, аналітика, радіотехніка
+serhii_flash
+war_monitor
+deepstateua
+operativnoZSU
+ssternenko
+Tsaplienko
+andriyshTime
+atesh_ua
+osintpen
+# Російські офіційні: міноборони щодня пише, скільки дронів збито і над якими районами
+mod_russia
+razvozhaev
+opershtab23
+kondratyevvi
+# Російські новинні
+bazabazon
+shot_shot
+
+# ===== Друга хвиля (31.12.2026) =====
+# Місцеві: Крим, Кубань, Ростов, Донбас, Приазов'я
+chp_sevastopol
+crimea24new
+Aksenov82
+qirimnews
+mash_na_volne
+chp_krasnodar
+chp_sochi
+rostov_glavniy
+donday
+yuri_slusar
+mash_gor
+mash_donbass
+donetsk_chp
+LuhanskaVTSA
+riamelitopol
+melitopol_ru
+ivan_fedorov_zp
+mariupolnow
+mariupolrada
+kherson_non_fake
+hueviyherson
+# Місцеві: тил
+belgorod01
+pepel_belgorod
+gubernator_46
+gorod_kursk
+busargin_r
+moscowmap
+mos_sobyanin
+avbogomaz
+# Українські: монітори повітря, аналітика, новини
+eRadarrua
+radar_raketaa
+mon1tor_ua
+povitryanatrivogaaa
+vanek_nikolaev
+tlknewsua
+DroneBomber
+kiber_boroshno
+informnapalm
+insiderUKR
+truexanewsua
+ukrpravda_news
+suspilnenews
+radiosvoboda
+uniannet
+V_Zelenskiy_official
+# Російські військові й новинні (твердження треба звіряти з іншими джерелами)
+boris_rozhin
+dva_majors
+milinfolive
+infantmilitario
+zvizdecmanhustu
+rybar_in_english
+ChDambiev
+dosye_shpiona
+readovkanews
+mash
+ostorozhno_novosti
+tass_agency
+# Незалежні російські та англомовні
+agentstvonews
+theinsider
+sotaproject
+bbcrussian
+meduzalive
+sitreports
+osintdefender
+united24media
+KyivIndependent_official

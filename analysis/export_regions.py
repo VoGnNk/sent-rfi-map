@@ -2,7 +2,8 @@
 
     .venv\\Scripts\\python.exe -X utf8 analysis\\export_regions.py      (після export_site.py для всіх точок із PLACES)
 Вхід:  data/analysis/raw/signals/**, web/public/data/images/*/index.json, data/images/*/product.json (контури знімків)
-Вихід: web/public/data/regions.json, а також поле all.near у web/public/data/raw/<точка>/summary.json
+Вихід: web/public/data/regions.json, types.json (чотири типи сигналу), а також поля all.near і all.types у web/public/data/raw/<точка>/summary.json
+       та поле types у web/public/data/raw/<точка>/<дата>.json
 Клітинка це середня за прольотами частка ехо-рядків із розгорткою, коли смуга супутника (~80 км) дивилась сюди.
 Спільні для кількох місць знімки рахуємо раз, перекриття сусідніх записів одного прольоту теж.
 """
@@ -12,6 +13,7 @@ import calendar
 import datetime as dt
 import json
 import re
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -19,6 +21,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from rfi_probe import sweeptypes  # noqa: E402
+
 SIG, OUT = ROOT / "data/analysis/raw/signals", ROOT / "web/public/data"
 PLACES = ("kerch_bridge", "sevastopol", "belbek", "saky", "dzhankoi", "feodosia", "novorossiysk", "primorsko_akhtarsk",
           "melitopol", "berdiansk", "mariupol", "donetsk", "luhansk", "rostov", "tuapse", "morozovsk", "volgograd", "belgorod",
@@ -49,8 +54,8 @@ def frames() -> list[tuple]:
 FR: list[tuple] | None = None
 
 
-def rows_of(path: str) -> np.ndarray:
-    """(час, широта, довгота, є розгортка) для кожного ехо-рядка запису; місце це середина смуги."""
+def rows_of(path: str) -> tuple[np.ndarray, list[dict]]:
+    """(час, широта, довгота, є розгортка) для кожного ехо-рядка запису, місце це середина смуги; і чисті сплески з типом сигналу."""
     global FR
     FR = FR or frames()
     R = json.loads(Path(path).read_text(encoding="utf-8"))["rows"]
@@ -62,7 +67,7 @@ def rows_of(path: str) -> np.ndarray:
             m, p = j == q, c[q]; u = ((t[m] - p[0]) / (p[1] - p[0]))[:, None]
             near, far = p[2] + (p[4] - p[2]) * u, p[3] + (p[5] - p[3]) * u
             xy[m] = np.where((u > -.4) & (u < 1.4), near + (far - near) * np.array([1 / 6, .5, 5 / 6])[iw[m]][:, None], np.nan)
-    return np.column_stack([t, xy[:, 1], xy[:, 0], ["sweep" in r["kinds"] for r in R]])
+    return np.column_stack([t, xy[:, 1], xy[:, 0], ["sweep" in r["kinds"] for r in R]]), sweeptypes.bursts(R)
 
 
 def by_pass(G: np.ndarray, m: np.ndarray, nmin: int = 30) -> tuple[np.ndarray, np.ndarray]:
@@ -73,19 +78,45 @@ def by_pass(G: np.ndarray, m: np.ndarray, nmin: int = 30) -> tuple[np.ndarray, n
     return u[k], (np.bincount(i, G[m, SW]) / n)[k]
 
 
+def export_types(of: dict[tuple[str, str], str], B: dict[str, list[dict]], uniq: list[dict]) -> None:
+    """Чотири типи сигналу: спільний графік, скільки знімків кожного місця мають кожен тип, і типи кожного знімка."""
+    lo, step, n = .30, .005, 60
+    h = np.histogram([b["rate"] for b in uniq], lo + step * np.arange(n + 1))[0]
+    per = [[b["period"] for b in uniq if b["kind"] == k and b["period"]] for k in range(4)]
+    (OUT / "types.json").write_text(json.dumps(dict(
+        n=len(uniq), other=sum(b["kind"] is None for b in uniq), lo=lo, step=step, hist=h.tolist(),
+        types=[dict(rate=c, n=k, period=[round(float(v)) for v in np.percentile(p, [25, 75])]) for c, k, p in zip(sweeptypes.CENTRES, sweeptypes.counts(uniq), per)]),
+        separators=(",", ":")), encoding="utf-8")
+    for loc in PLACES:
+        got = []
+        for (l, d), i in of.items():
+            f = OUT / "raw" / loc / f"{d}.json"
+            if l != loc or not f.exists():
+                continue
+            s = json.loads(f.read_text(encoding="utf-8")); s["types"] = sweeptypes.counts(B[i]); got.append(s["types"])
+            f.write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        sp = OUT / "raw" / loc / "summary.json"; s = json.loads(sp.read_text(encoding="utf-8"))
+        s["all"]["types"] = [sum(g[k] > 0 for g in got) for k in range(4)]; s["all"]["typed"] = sum(any(g) for g in got)
+        sp.write_text(json.dumps(s, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("типи", loc, s["all"]["types"], "знімків із типом", s["all"]["typed"], "з", len(got))
+    print("сплесків", len(uniq), sweeptypes.counts(uniq), "інших", sum(b["kind"] is None for b in uniq), "поза графіком", len(uniq) - int(h.sum()))
+
+
 def main() -> None:
-    files = {}
+    files, of = {}, {}
     for loc in PLACES:
         for i in json.loads((OUT / "images" / loc / "index.json").read_text(encoding="utf-8"))["items"]:
             f = (SIG if loc == "kerch_bridge" else SIG / loc) / f"{i['start'][:10].replace('-', '')}.json"
             if f.exists():
-                files.setdefault(i["id"], str(f))
+                files.setdefault(i["id"], str(f)); of[loc, f.stem] = i["id"]
     with ProcessPoolExecutor(4) as ex:
-        recs = sorted(ex.map(rows_of, files.values(), chunksize=8), key=lambda r: r[:, 0].min())
+        done = dict(zip(files, ex.map(rows_of, files.values(), chunksize=8)))
+    recs, uniq = sorted(done.values(), key=lambda r: r[0][:, 0].min()), []
     G, pid, last, start = [], -1, -1e9, []
-    for r in recs:   # записи одного прольоту йдуть підряд; повторену частину часу відкидаємо
+    for r, bs in recs:   # записи одного прольоту йдуть підряд; повторену частину часу відкидаємо
         if r[:, 0].min() - last > 200:
             pid += 1; last = -1e9; start.append(r[:, 0].min())
+        uniq += [b for b in bs if b["t"] > last]
         k = r[:, 0] > last; last = max(last, r[:, 0].max()); G.append(np.column_stack([np.full(k.sum(), pid), r[k]]))
     G = np.vstack(G); start = np.array(start); cells = []
     for y in np.arange(42.9, 57.1, DLAT):
@@ -118,10 +149,12 @@ def main() -> None:
     rostov = {p: dict(n=int((seen[p][0] >= t0).sum()), sweep=round(float(seen[p][1][seen[p][0] >= t0].mean()), 4)) for p in ("rostov", "saky", "kerch_bridge", "sevastopol")}
     vs = json.loads((OUT / "raw/volgograd/summary.json").read_text(encoding="utf-8"))["scenes"]; cut = "2026-07-15"   # помітно: понад 0,5% часу
     volg = {k: [sum(x["share"]["sweep"] >= .005 for x in g), len(g)] for k, g in (("before", [x for x in vs if x["d"] < cut]), ("after", [x for x in vs if x["d"] >= cut]))}
+    kursk = {k: [sum(x["share"]["sweep"] >= .03 for x in g), len(g)] for k, g in (("before", [x for x in whole["kursk"] if x["d"] < "2025-06-01"]), ("after", [x for x in whole["kursk"] if x["d"] >= "2025-06-01"]))}
     day = lambda s: dt.datetime.fromtimestamp(s, dt.timezone.utc).date().isoformat()
     (OUT / "regions.json").write_text(json.dumps(dict(n=len(files), passes=len(start), evening=int(sum(time.gmtime(s).tm_hour > 12 for s in start)), first=day(start[0]), last=day(start[-1]),
-                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk, rostov=rostov, far=far, volgograd=volg)), encoding="utf-8")
-    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few, "Ростов", rostov, "глибина", far, "Волгоград", volg)
+                                                      dlat=DLAT, dlon=DLON, cells=cells, places=places, few=few, azov=azov, donetsk=donetsk, rostov=rostov, far=far, volgograd=volg, kursk=kursk)), encoding="utf-8")
+    export_types(of, {i: b for i, (_, b) in done.items()}, uniq)
+    print("знімків", len(files), "прольотів", len(start), "клітинок", len(cells), "Азов", azov, "Донецьк", donetsk, "мало прольотів:", few, "Ростов", rostov, "глибина", far, "Волгоград", volg, "Курськ", kursk)
     for p in places:
         print(p)
 

@@ -64,6 +64,8 @@ def analyse(dat: str, date: str, loc: str) -> str:
 
 
 def index_items(loc: str) -> list[dict]:
+    if loc.startswith(("evening_", "attack_")):   # план складає evening_plan.py або attack_plan.py
+        return json.loads((OUT / loc / "plan.json").read_text(encoding="utf-8"))
     return json.loads((ROOT / "web/public/data/images" / loc / "index.json").read_text(encoding="utf-8"))["items"]
 
 
@@ -98,7 +100,7 @@ def find_ready(loc: str, todo: dict, names: list[str]) -> dict[str, str]:
     """{дата: точка}, де той самий знімок уже повністю пораховано."""
     found: dict[str, str] = {}
     for other in names:
-        if other == loc or not (ROOT / "web/public/data/images" / other / "index.json").exists():
+        if other == loc or not ((OUT / other / "plan.json") if other.startswith(("evening_", "attack_")) else (ROOT / "web/public/data/images" / other / "index.json")).exists():
             continue
         ids = {i["id"] for i in index_items(other)}
         for d, it in todo.items():
@@ -125,6 +127,7 @@ def main() -> None:
     from rfi_probe.locations import load_locations
     ap = argparse.ArgumentParser(); ap.add_argument("location", nargs="+"); ap.add_argument("--only", default=""); ap.add_argument("--net", type=int, default=4); ap.add_argument("--procs", type=int, default=3); ap.add_argument("--minutes", type=float, default=0, help="після цього часу нових записів не починати"); a = ap.parse_args()
     known = {l.id: {"id": l.id, "lat": l.lat, "lon": l.lon} for l in load_locations()} | {"control": CONTROL}
+    known |= {f"{pre}_{k}": v for pre in ("evening", "attack") for k, v in list(known.items())}
     only = set(filter(None, a.only.split(",")))
     queues, queued = [], set()
     for name in a.location:

@@ -16,6 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "web" / "public" / "data"
+SKIP = "*.png"   # у папках images сайт бере лише WebP, вихідні PNG лишаються на диску (їх робить web_images.py)
+
+
+def wanted(p: Path) -> bool:
+    return not (p.relative_to(SRC).parts[0] == "images" and p.match(SKIP)) and p.suffix != ".tmp"
 
 
 def main() -> None:
@@ -23,7 +28,7 @@ def main() -> None:
     ap.add_argument("repo", help="логін/репозиторій, наприклад VoGnNk/sent-rfi-data")
     ap.add_argument("--go", action="store_true", help="справді завантажити")
     a = ap.parse_args()
-    files = [p for p in SRC.rglob("*") if p.is_file()]
+    files = [p for p in SRC.rglob("*") if p.is_file() and wanted(p)]
     size = sum(p.stat().st_size for p in files)
     print(f"Джерело: {SRC}\nФайлів: {len(files)}, обсяг {size / 1e6:.0f} МБ -> https://huggingface.co/datasets/{a.repo}")
     for d in sorted({p.relative_to(SRC).parts[0] for p in files}):
@@ -45,7 +50,7 @@ def main() -> None:
     for i, (folder, dest) in enumerate(parts, 1):
         for attempt in range(4):
             try:
-                api.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=str(folder), path_in_repo=dest,
+                api.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=str(folder), path_in_repo=dest, ignore_patterns=[SKIP] if dest.startswith("images/") else None,
                                   commit_message=f"Дані сайту: {dest}")
                 break
             except Exception as e:  # noqa: BLE001

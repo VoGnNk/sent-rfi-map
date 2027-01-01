@@ -47,7 +47,7 @@ export default function Compare({ idx, sel, strikes }) {
                 )}
                 <span>{fmt(it.window.mean_excess)} {tr("дБ", "dB")}</span>
               </figcaption>
-              <SarImage src={`${DATA}images/${idx.location}/${it.image}`} label={`${tr("Знімок", "Image")} ${day(it)}`} view={views[k]} setView={setView(k)} />
+              <SarImage src={`${DATA}images/${idx.location}/${it.image}`} small={it.small && `${DATA}images/${idx.location}/${it.small}`} label={`${tr("Знімок", "Image")} ${day(it)}`} view={views[k]} setView={setView(k)} />
             </figure>
           ))}
         </div>
